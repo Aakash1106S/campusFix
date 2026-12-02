@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
-  test('landing page renders Civic Vanguard layout with zero console errors', async ({ page }) => {
+  test('landing page renders CampusFix editorial layout with zero console errors', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: /A Better Campus Starts/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /Log In/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Make room/i })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('link', { name: /Log In/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /^Register$/i })).toBeVisible();
     expect(errors).toEqual([]);
   });

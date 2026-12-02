@@ -94,8 +94,8 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="relative lg:col-span-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="relative xl:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-civic-subtle" />
           <Input
             value={search}
@@ -156,23 +156,22 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
       </div>
 
       <Card>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-sm">
+        <CardContent className="p-0">
+          <div className="hidden overflow-x-auto xl:block">
+            <table className="w-full min-w-[980px] table-fixed text-left text-sm">
             <thead className="border-b border-civic-border bg-slate-50 text-xs font-semibold uppercase tracking-wider text-civic-subtle">
               <tr>
-                <th className="px-4 py-3">Ticket</th>
-                <th className="px-4 py-3">Issue &amp; Location</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Priority</th>
-                <th className="px-4 py-3">Dispatch / AI</th>
-                <th className="px-4 py-3">Filed</th>
-                <th className="px-4 py-3 text-right">Action</th>
+                <th className="w-[130px] px-4 py-3">Ticket</th>
+                <th className="w-[34%] px-4 py-3">Issue &amp; Location</th>
+                <th className="w-[140px] px-4 py-3">Status &amp; Priority</th>
+                <th className="w-[190px] px-4 py-3">Dispatch / AI</th>
+                <th className="w-[180px] px-4 py-3">Filed</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-civic-border">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-civic-subtle">
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-civic-subtle">
                     No issues match the selected filters.
                   </td>
                 </tr>
@@ -182,7 +181,7 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <TicketNumber value={issue.ticket_number} size="sm" />
                     </td>
-                    <td className="px-4 py-3.5 max-w-xs">
+                    <td className="max-w-0 px-4 py-3.5">
                       <p className="font-semibold text-civic-heavy truncate">{issue.title}</p>
                       <p className="text-xs text-civic-subtle truncate">
                         {issue.building} • {issue.floor} • {issue.room_or_area}
@@ -191,11 +190,11 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
                         {issue.category} • By {issue.reporter?.full_name || 'Student'}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <StatusBadge status={issue.status as IssueStatus} />
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <PriorityBadge priority={issue.priority as IssuePriority} />
+                    <td className="px-4 py-3.5">
+                      <div className="flex flex-col items-start gap-1.5">
+                        <StatusBadge status={issue.status as IssueStatus} />
+                        <PriorityBadge priority={issue.priority as IssuePriority} />
+                      </div>
                     </td>
                     <td className="px-4 py-3.5 text-xs">
                       {issue.assigned_department ? (
@@ -216,13 +215,13 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
                         <span className="text-slate-400">Unassigned</span>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-civic-subtle tabular-nums">
-                      {formatDateTime(issue.created_at)}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                    <td className="px-4 py-3.5">
+                      <p className="text-xs text-civic-subtle tabular-nums">
+                        {formatDateTime(issue.created_at)}
+                      </p>
                       <Link
                         href={`/admin/issues/${issue.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-civic-blue hover:underline"
+                        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-civic-blue hover:underline"
                       >
                         Triage
                         <ArrowRight className="h-3.5 w-3.5" />
@@ -232,7 +231,43 @@ export function TriageQueueClient({ issues, categories }: TriageQueueClientProps
                 ))
               )}
             </tbody>
-          </table>
+            </table>
+          </div>
+          <div className="divide-y divide-civic-border xl:hidden">
+            {filtered.length === 0 ? (
+              <p className="p-8 text-center text-sm text-civic-subtle">
+                No issues match the selected filters.
+              </p>
+            ) : (
+              filtered.map((issue) => (
+                <Link
+                  key={issue.id}
+                  href={`/admin/issues/${issue.id}`}
+                  className="block space-y-3 p-4 transition-colors hover:bg-slate-50"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TicketNumber value={issue.ticket_number} size="sm" />
+                    <StatusBadge status={issue.status as IssueStatus} />
+                    <PriorityBadge priority={issue.priority as IssuePriority} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-civic-heavy">{issue.title}</p>
+                    <p className="mt-1 text-xs text-civic-subtle">
+                      {issue.building} · {issue.floor} · {issue.room_or_area}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 text-xs">
+                    <span className="min-w-0 truncate text-civic-subtle">
+                      {issue.assigned_department || 'Unassigned'}
+                    </span>
+                    <span className="shrink-0 font-medium text-civic-blue">
+                      Open triage <ArrowRight className="ml-1 inline h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              ))
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

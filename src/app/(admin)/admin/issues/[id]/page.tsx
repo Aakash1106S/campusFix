@@ -93,7 +93,7 @@ export default async function AdminIssueDetailPage({
               {issue.category}
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-civic-heavy">{issue.title}</h1>
+          <h1 className="text-3xl font-medium tracking-[-0.05em] text-civic-heavy sm:text-4xl">{issue.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-xs text-civic-subtle">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-civic-cyan" />

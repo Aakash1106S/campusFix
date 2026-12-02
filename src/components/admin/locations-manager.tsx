@@ -121,7 +121,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5">
-          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             <Input
               value={zone}
               onChange={(e) => setZone(e.target.value)}
@@ -155,7 +155,8 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
       </Card>
 
       <Card>
-        <CardContent className="p-0 overflow-x-auto">
+        <CardContent className="p-0">
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-civic-border bg-slate-50 text-xs font-semibold uppercase tracking-wider text-civic-subtle">
               <tr>
@@ -168,7 +169,13 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-civic-border">
-              {locations.map((loc) => (
+              {locations.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-civic-subtle">
+                    No campus locations have been configured yet.
+                  </td>
+                </tr>
+              ) : locations.map((loc) => (
                 <tr key={loc.id}>
                   <td className="px-4 py-3 text-xs text-civic-subtle">{loc.zone}</td>
                   <td className="px-4 py-3 font-semibold text-civic-heavy">{loc.building}</td>
@@ -204,6 +211,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
                       disabled={busy}
                       onClick={() => void handleDelete(loc)}
                       className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      aria-label={`Delete ${loc.building} ${loc.floor} ${loc.room_or_area}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -212,6 +220,58 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
               ))}
             </tbody>
           </table>
+          </div>
+          <div className="divide-y divide-civic-border md:hidden">
+            {locations.length === 0 ? (
+              <p className="p-8 text-center text-sm text-civic-subtle">
+                No campus locations have been configured yet.
+              </p>
+            ) : locations.map((loc) => (
+              <div key={loc.id} className="space-y-3 p-4">
+                <div>
+                  <p className="font-semibold text-civic-heavy">{loc.building}</p>
+                  <p className="mt-1 text-xs text-civic-subtle">
+                    {loc.zone} · {loc.floor} · {loc.room_or_area}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      loc.is_active
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {loc.is_active ? 'Active' : 'Inactive'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void toggleActive(loc)}
+                      className="gap-1"
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                      {loc.is_active ? 'Disable' : 'Enable'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void handleDelete(loc)}
+                      className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      aria-label={`Delete ${loc.building} ${loc.floor} ${loc.room_or_area}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>

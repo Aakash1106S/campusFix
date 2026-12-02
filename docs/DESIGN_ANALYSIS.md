@@ -2,15 +2,15 @@
 
 ## 1. Design Origin & Inspection Overview
 
-CampusFix's visual identity and user interface architecture are derived directly from the supplied **Stitch Design Suite** (`stitch_campusfix_infrastructure_management_platform.zip`), governed by the **"Civic Vanguard"** institutional design system specification (`civic_vanguard/DESIGN.md`).
+CampusFix's current visual direction is a premium, editorial campus-management experience: deep navy surfaces, confident typography, generous spacing, rounded white cards, and restrained royal-blue accents. The existing Stitch screens remain useful workflow references; visual choices must not change routes, data access, or product permissions.
 
 The workspace has been thoroughly inspected, and all 13 core application mockups and their corresponding HTML/CSS implementations have been analyzed in depth.
 
 ---
 
-## 2. Brand Identity & Visual Language ("Civic Vanguard")
+## 2. Brand Identity & Visual Language (CampusFix Editorial)
 
-The **Civic Vanguard** aesthetic balances mission-critical operational clarity with modern enterprise refinement. It rejects decorative clutter in favor of high-legibility typographic hierarchies, compartmentalized data cards, tactile interactive states, and an explicit, unambiguous status vocabulary.
+The CampusFix Editorial system balances mission-critical operational clarity with a warmer, more considered product experience. It uses high-legibility hierarchy, uncluttered data cards, tactile interactive states, and the existing explicit status vocabulary.
 
 ### 2.1 Foundational Color Palette
 The color scheme uses a high-contrast architectural palette:
@@ -21,17 +21,16 @@ The color scheme uses a high-contrast architectural palette:
 +---------------------+-------------------+-------------------------------------+
 | Token Name          | Hex Code          | Semantic Role                       |
 +---------------------+-------------------+-------------------------------------+
-| background / canvas | #F8FAFC / #F8F9FF | Utilitarian light base canvas       |
+| background / canvas | #F4F4F4          | Light base canvas                    |
 | surface             | #FFFFFF           | Elevated containers & card surfaces |
-| surface-dim         | #F1F5F9 / #E5EEFF | Structural wells, sidebars, headers |
-| on-surface (heavy)  | #090D1A / #0B1C30 | Heavy headline text & contrast      |
-| on-surface-variant  | #45464D / #64748B | Secondary metadata, labels, icons   |
-| primary             | #2563EB / #000000 | Primary interactive driver / action |
-| primary-hover       | #1D4ED8           | Pressed / active button states      |
-| secondary (cyan)    | #00687A / #06B6D4 | Telemetry accents, precision rings  |
-| secondary-glow      | #57DFFE / #00F0FF | Active focus halos & live markers   |
-| border-subtle       | #E2E8F0           | 1px container delineation borders   |
-| border-strong       | #CBD5E1           | Interactive input & control borders |
+| surface-dim         | #ECEEF1           | Structural wells and quiet sections |
+| navy                | #0F2F63           | Hero, sidebar, and headline contrast |
+| ink                 | #0A0A0A           | Primary body text                    |
+| muted               | #717784           | Secondary text and metadata          |
+| primary             | #2563C9           | Primary interactive action           |
+| light blue          | #5790E6           | Supporting accent                    |
+| teal                | #0B6E97           | Secondary accent                     |
+| border-subtle       | #E6E8EC           | 1px container delineation borders    |
 +---------------------+-------------------+-------------------------------------+
 ```
 
@@ -60,8 +59,8 @@ Priorities utilize prominent solid fills or high-contrast badges for instant cog
 - **URGENT:** `#FEE2E2` background, `#DC2626` text with subtle pulse (Emergency Crimson).
 
 ### 2.4 Typography & Numeric Alignment
-- **Primary Font Family:** `Inter, sans-serif` across all viewports.
-- **Display & Headlines:** Tight negative tracking (`-0.025em` to `-0.015em`) with bold (`700`) and semi-bold (`600`) weights.
+- **Primary Font Family:** `Onest, sans-serif` across all viewports, initially using weights 400 and 500.
+- **Display & Headlines:** Tight negative tracking with medium (`500`) weight for an editorial rather than heavy display voice.
 - **Body Content:** Generous line height (`1.55` to `1.6`) for effortless readability during field incident triage.
 - **Tabular Numerals:** Monospaced alignment (`font-variant-numeric: tabular-nums` or `font-mono`) enforced globally for ticket identifiers (`#CF-2026-1042`), room codes (`LAB-308`), SLA countdown timers, and coordinates.
 
@@ -70,7 +69,14 @@ Priorities utilize prominent solid fills or high-contrast badges for instant cog
 - **Card Containers:** `rounded-xl` (16px) or `rounded-2xl` (24px) for elevated cards and dashboards.
 - **Action Buttons & Form Inputs:** `rounded-lg` (8px) with a standardized height of 40px to 44px for reliable touch targets.
 - **Status & Priority Chips:** `rounded-full` pill geometry with internal 6px status dot.
-- **Focus States:** High-visibility electric cyan focus ring (`ring-2 ring-[#06B6D4] ring-offset-2`).
+- **Focus States:** High-visibility royal-blue focus ring with an offset for clear keyboard navigation.
+
+### 2.6 Authenticated Application Shell
+- **Admin Navigation:** A fixed 256px sidebar and 72px top header at 1280px and wider; below that, navigation is presented as a slide-out drawer to preserve tablet content width.
+- **Student Navigation:** A shared 72px header with the full navigation at 1280px and wider, and a compact navigation strip below that breakpoint.
+- **Content Width:** Student pages use a centered container capped at 1480px; admin pages use the remaining viewport width with responsive gutters.
+- **Page Rhythm:** Shared page headings, 24px section spacing, compact KPI cards, and consistent 12px–16px grid gaps establish a predictable hierarchy.
+- **Data Density:** Triage and management tables are reserved for wider screens; mobile views use stacked rows/cards while preserving the same available actions.
 
 ---
 
@@ -117,11 +123,10 @@ The Stitch design suite provides 13 screen templates. Below is the architectural
 
 ### 3.3 Student Portal Dashboard (`student_portal_dashboard`)
 - **Key Elements:**
-  - Resident greeting card ("Welcome back, Maya • North Campus").
-  - Primary reporting quick-action banner ("Fast-track maintenance, hazard alerts, or repairs").
-  - Active complaints summary counters (Active, In Review, Resolved).
+  - Compact greeting and primary report action aligned on a shared page-heading grid.
+  - Four database-driven report counters (Total, Needs Review, In Progress, Resolved).
   - Chronological list of user's submitted reports with status chips, ticket IDs, location tags, and "View Details" CTA.
-- **Implementation Strategy:** Server Component (`app/(student)/dashboard/page.tsx`) with optimistic client filtering for quick category browsing.
+- **Implementation Strategy:** Server Component (`app/(student)/dashboard/page.tsx`) derives summary counts from the authenticated student's issue records.
 
 ### 3.4 Student Report Intake (`student_portal_report_an_issue`)
 - **Key Elements:**
@@ -142,10 +147,9 @@ The Stitch design suite provides 13 screen templates. Below is the architectural
 
 ### 3.6 Admin Operations Command Center (`admin_command_center_operations_dashboard`)
 - **Key Elements:**
-  - Fixed 280px operational dark sidebar with telemetry indicators.
-  - KPI Stat Bar: Open Tickets, Critical SLA Watchlist, In-Progress Work Orders, Today's Resolved Count.
-  - Urgent Triage Queue displaying high-severity items requiring immediate action.
-  - Quick-Dispatch Station for 1-click team dispatch.
+  - Fixed 256px operational dark sidebar on wide screens, collapsing into a drawer on tablets and phones.
+  - Database-backed KPI cards for total reports, review queue, in-progress, resolved, and high-priority items.
+  - Triage queue and open-ticket distribution by assigned department.
 - **Implementation Strategy:** Dedicated layout `app/(admin)/layout.tsx` and dashboard page `app/(admin)/dashboard/page.tsx`.
 
 ### 3.7 Admin Issue Management & Triage Queue (`admin_issue_management_triage_queue`)
@@ -264,15 +268,14 @@ CampusFix is engineered to provide equal utility across all device form factors:
 +-------------------+--------------------+------------------------------------------+
 | Device Category   | Viewport Range     | Layout Behavior                          |
 +-------------------+--------------------+------------------------------------------+
-| Desktop Console   | 1280px and above   | 12-column grid, permanent 280px sidebar, |
-|                   |                    | multi-pane triage queue and telemetry.   |
+| Desktop Console   | 1280px and above   | Fluid content grid, permanent 256px sidebar, |
+|                   |                    | dashboard panels and triage queue.       |
 +-------------------+--------------------+------------------------------------------+
-| Tablet Field View | 768px to 1279px    | 8-column layout, sidebar collapses into  |
-|                   |                    | slide-out drawer, high-density tables    |
-|                   |                    | gain horizontal scroll affordance.       |
+| Tablet Field View | 768px to 1279px    | Fluid layouts, slide-out navigation,      |
+|                   |                    | flexible forms and card-based triage.    |
 +-------------------+--------------------+------------------------------------------+
 | Mobile Smartphone | Below 768px        | Single-column stacked cards, bottom      |
-|                   |                    | sticky action navigation bar, 48px+ tap  |
-|                   |                    | targets for easy one-handed field reporting|
+|                   |                    | compact navigation, and touch-friendly   |
+|                   |                    | forms and management actions.            |
 +-------------------+--------------------+------------------------------------------+
 ```

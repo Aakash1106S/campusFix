@@ -290,14 +290,14 @@ export function MultiStepReportForm({
   if (submittedIssue) {
     return (
       <Card className="mx-auto max-w-xl">
-        <CardContent className="p-8 text-center space-y-5">
+        <CardContent className="space-y-5 p-7 text-center sm:p-9">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" />
           </div>
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-civic-heavy">Complaint Submitted</h2>
+            <h2 className="text-3xl font-medium tracking-[-0.05em] text-civic-heavy">Report submitted</h2>
             <p className="text-sm text-civic-subtle">
-              Your campus infrastructure ticket has been registered and queued for facility administrator review.
+              Your report has been recorded and is ready for administrator review.
             </p>
           </div>
 
@@ -306,7 +306,7 @@ export function MultiStepReportForm({
           </div>
 
           <div className="rounded-lg border border-civic-border bg-slate-50 p-3 text-xs text-civic-subtle">
-            AI Triage Status:{' '}
+            Triage status:{' '}
             <span className="font-semibold text-civic-heavy">{submittedIssue.ai_status}</span>
           </div>
 
@@ -328,7 +328,7 @@ export function MultiStepReportForm({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Step Progress Header */}
-      <div className="grid grid-cols-3 gap-3">
+      <div aria-label="Report steps" className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           { num: 1, label: '1. Issue Details' },
           { num: 2, label: '2. Campus Location' },
@@ -337,10 +337,11 @@ export function MultiStepReportForm({
           <button
             key={item.num}
             type="button"
+            aria-current={step === item.num ? 'step' : undefined}
             onClick={() => {
               if (item.num < step) setStep(item.num as 1 | 2 | 3);
             }}
-            className={`rounded-xl border px-4 py-3 text-left text-xs font-semibold transition-colors ${
+            className={`min-h-[54px] rounded-2xl border px-3 py-3 text-left text-[11px] font-medium transition-colors sm:px-4 sm:text-xs ${
               step === item.num
                 ? 'border-civic-blue bg-blue-50/70 text-civic-blue'
                 : step > item.num
@@ -365,13 +366,13 @@ export function MultiStepReportForm({
 
       <Card>
         <CardHeader className="border-b border-civic-border">
-          <CardTitle>
+          <CardTitle className="text-xl font-medium tracking-[-0.04em] sm:text-2xl">
             {step === 1 && 'Describe the Infrastructure Problem'}
             {step === 2 && 'Select Exact Campus Location'}
             {step === 3 && 'Upload Supporting Evidence & Review'}
           </CardTitle>
           <CardDescription>
-            {step === 1 && 'Choose a category managed by Kalvium facilities administration.'}
+            {step === 1 && 'Choose the category that best matches what you noticed.'}
             {step === 2 && 'Pinpoint the campus zone, building, floor, and room or area.'}
             {step === 3 && 'Attach up to 3 private photographs (JPEG, PNG, WebP under 5MB).'}
           </CardDescription>
@@ -396,7 +397,7 @@ export function MultiStepReportForm({
                           setCategory(sym.category);
                           if (!title) setTitle(sym.title);
                         }}
-                        className="rounded-full border border-civic-border bg-slate-50 px-3 py-1 text-xs font-medium text-civic-heavy hover:border-civic-cyan hover:bg-cyan-50/60 transition-colors"
+                        className="rounded-full border border-civic-border bg-slate-50 px-3 py-1 text-xs font-medium text-civic-heavy transition-colors hover:border-civic-blue hover:bg-blue-50"
                       >
                         + {sym.label}
                       </button>
@@ -500,10 +501,10 @@ export function MultiStepReportForm({
               {locations.length > 0 && (
                 <div className="flex items-center justify-between rounded-lg bg-slate-50 border border-civic-border px-3.5 py-2.5">
                   <span className="text-xs text-civic-subtle flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-civic-cyan" />
+                    <MapPin className="h-4 w-4 text-civic-blue" />
                     {customLocationMode
                       ? 'Entering a custom campus location'
-                      : 'Selecting from verified Kalvium campus locations'}
+                      : 'Selecting from the campus location directory'}
                   </span>
                   <button
                     type="button"
@@ -648,13 +649,13 @@ export function MultiStepReportForm({
                   Defect Photographs (Optional, up to 3 images)
                 </label>
 
-                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-civic-border-strong bg-slate-50/70 p-6 text-center hover:border-civic-cyan hover:bg-cyan-50/30 transition-colors">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-civic-border-strong bg-slate-50/70 p-7 text-center transition-colors hover:border-civic-blue hover:bg-blue-50/50 sm:p-9">
                   <ImagePlus className="h-7 w-7 text-civic-blue mb-2" />
                   <span className="text-sm font-semibold text-civic-heavy">
                     Click to select JPEG, PNG, or WebP photos
                   </span>
                   <span className="text-xs text-civic-subtle mt-1">
-                    Stored in private encrypted bucket • Max 5MB per photo
+                    Stored privately • Max 5MB per photo
                   </span>
                   <input
                     type="file"

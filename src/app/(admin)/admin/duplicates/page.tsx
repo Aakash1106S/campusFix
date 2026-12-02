@@ -5,6 +5,7 @@ import {
   DuplicatesConsole,
   type DuplicateGroupRecord,
 } from '@/components/admin/duplicates-console';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminDuplicatesPage() {
   const ctx = await getAuthenticatedContext();
@@ -28,14 +29,11 @@ export default async function AdminDuplicatesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-          AI Duplicate Review Console
-        </h1>
-        <p className="text-sm text-civic-subtle">
-          Advisory incident clusters flagged by Gemini. Confirm or dismiss manually — zero tickets are automatically deleted or merged.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Advisory review"
+        title="AI Duplicate Review Console"
+        description="Advisory incident clusters flagged by Gemini. Confirm or dismiss manually — zero tickets are automatically deleted or merged."
+      />
       <DuplicatesConsole initialGroups={(groups ?? []) as unknown as DuplicateGroupRecord[]} />
     </div>
   );

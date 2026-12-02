@@ -34,26 +34,26 @@ export function AdminSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-civic-heavy text-white">
+    <div className="flex h-full flex-col justify-between bg-[#0f2f63] text-white">
       <div>
-        <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5">
+        <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-civic-blue text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 text-white ring-1 ring-white/10">
               <Building2 className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight block leading-none">
+              <span className="block text-base font-medium leading-none tracking-[-0.04em]">
                 CampusFix
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-civic-cyan">
-                Kalvium Admin Ops
+              <span className="mt-1 block text-[9px] font-medium uppercase tracking-[0.16em] text-blue-200">
+                Admin console
               </span>
             </div>
           </Link>
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden rounded p-1 text-slate-400 hover:text-white"
+            className="xl:hidden rounded p-1 text-slate-400 hover:text-white"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -74,11 +74,11 @@ export function AdminSidebar() {
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-civic-blue text-white shadow-sm'
-                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+                    ? 'bg-white/12 text-white shadow-sm ring-1 ring-white/10'
+                    : 'text-blue-100/70 hover:bg-white/[0.07] hover:text-white'
                 )}
               >
-                <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-white' : 'text-civic-cyan')} />
+                <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-[#9ec2ff]' : 'text-blue-200/75')} />
                 <span>{item.label}</span>
               </Link>
             );
@@ -86,12 +86,12 @@ export function AdminSidebar() {
         </nav>
       </div>
 
-      <div className="border-t border-slate-800 p-4 text-xs text-slate-400 space-y-2">
+      <div className="space-y-2 border-t border-white/10 p-4 text-xs text-blue-100/55">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-emerald-400" />
           <span>RLS &amp; Audit Enforcement Active</span>
         </div>
-        <Link href="/dashboard" className="block text-cyan-300 hover:underline">
+        <Link href="/dashboard" className="block text-blue-200 transition-colors hover:text-white">
           Switch to Student Portal View →
         </Link>
       </div>
@@ -100,8 +100,8 @@ export function AdminSidebar() {
 
   return (
     <>
-      {/* Desktop fixed 280px sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:block lg:w-[280px] border-r border-slate-800">
+      {/* Desktop fixed 256px sidebar */}
+      <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-40 xl:block xl:w-64 border-r border-white/10">
         {navContent}
       </aside>
 
@@ -110,7 +110,9 @@ export function AdminSidebar() {
         type="button"
         onClick={() => setMobileOpen(true)}
         aria-label="Open admin menu"
-        className="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-civic-border bg-white px-3 py-1.5 text-xs font-semibold text-civic-heavy"
+        aria-expanded={mobileOpen}
+        aria-controls="admin-mobile-navigation"
+        className="xl:hidden inline-flex items-center gap-1.5 rounded-lg border border-civic-border bg-white px-3 py-1.5 text-xs font-semibold text-civic-heavy"
       >
         <Menu className="h-4 w-4" />
         Menu
@@ -118,8 +120,16 @@ export function AdminSidebar() {
 
       {/* Mobile slide-over drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
+        <div
+          id="admin-mobile-navigation"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Administrator navigation"
+          className="fixed inset-0 z-50 flex xl:hidden"
+        >
+          <button
+            type="button"
+            aria-label="Close navigation"
             className="fixed inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />

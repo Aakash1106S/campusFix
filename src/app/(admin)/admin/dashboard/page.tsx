@@ -9,6 +9,7 @@ import {
   ArrowRight,
   MapPin,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -18,6 +19,7 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { PriorityBadge } from '@/components/shared/priority-badge';
 import { formatDateTime } from '@/lib/utils';
 import type { IssuePriority, IssueStatus } from '@/types/app.types';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminDashboardPage() {
   const ctx = await getAuthenticatedContext();
@@ -55,87 +57,95 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-            Operations Command Center
-          </h1>
-          <p className="text-sm text-civic-subtle">
-            Live campus-wide infrastructure queue, SLA priorities, and maintenance dispatch.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
+      <PageHeader
+        eyebrow="Administrator portal"
+        title="Operations overview"
+        description="Campus-wide reports, active assignments and items awaiting administrator review."
+        actions={
+          <>
           <Link href="/admin/duplicates">
             <Button variant="outline" size="sm" className="gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-civic-cyan" />
-              Duplicates ({proposedDuplicates?.length ?? 0})
+              <Sparkles className="h-3.5 w-3.5" />
+              Duplicate review ({proposedDuplicates?.length ?? 0})
             </Button>
           </Link>
           <Link href="/admin/issues">
             <Button size="sm" className="gap-1.5">
-              Open Full Triage Queue
+              Open triage queue
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </Link>
-        </div>
-      </div>
+          </>
+        }
+      />
 
-      {/* Real Database KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5 sm:gap-4">
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>Open Tickets</span>
+              <span>Total reports</span>
               <Inbox className="h-4 w-4 text-civic-blue" />
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">{openTickets.length}</CardTitle>
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums">{all.length}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Active across all Kalvium campus zones
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            All campus reports
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>High / Urgent SLA</span>
+              <span>Needs review</span>
+              <Clock className="h-4 w-4 text-civic-blue" />
+            </CardDescription>
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums">{pendingReview.length}</CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Submitted, reopened or under review
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="p-4 pb-2">
+            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+              <span>In progress</span>
+              <Wrench className="h-4 w-4 text-amber-500" />
+            </CardDescription>
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums">
+              {inProgress.length}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Assigned or being worked on
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="p-4 pb-2">
+            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+              <span>Resolved</span>
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            </CardDescription>
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-emerald-700">{resolved.length}</CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Documented as resolved
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="p-4 pb-2">
+            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+              <span>High priority</span>
               <AlertTriangle className="h-4 w-4 text-rose-600" />
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-rose-700">
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-rose-700">
               {urgentOpen.length}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Priority issues needing immediate dispatch
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>Assigned / In Progress</span>
-              <Clock className="h-4 w-4 text-amber-500" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">{inProgress.length}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Currently dispatched to maintenance teams
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>Resolved Tickets</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-emerald-700">
-              {resolved.length}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Verified &amp; closed out of {all.length} total reports
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Open high or urgent reports
           </CardContent>
         </Card>
       </div>

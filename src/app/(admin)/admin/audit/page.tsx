@@ -7,6 +7,7 @@ import { formatDateTime } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { TicketNumber } from '@/components/shared/ticket-number';
 import { AuditExportButton } from '@/components/admin/audit-export-button';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminAuditPage() {
   const ctx = await getAuthenticatedContext();
@@ -46,20 +47,16 @@ export default async function AdminAuditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-            Immutable Compliance Audit Ledger
-          </h1>
-          <p className="text-sm text-civic-subtle">
-            Tamper-protected chronological history of every issue submission, transition, assignment, and note.
-          </p>
-        </div>
-        <AuditExportButton rows={exportRows} />
-      </div>
+      <PageHeader
+        eyebrow="Accountability"
+        title="Immutable Compliance Audit Ledger"
+        description="Tamper-protected chronological history of every issue submission, transition, assignment, and note."
+        actions={<AuditExportButton rows={exportRows} />}
+      />
 
       <Card>
-        <CardContent className="p-0 overflow-x-auto">
+        <CardContent className="p-0">
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-civic-border bg-slate-50 text-xs font-semibold uppercase tracking-wider text-civic-subtle">
               <tr>
@@ -136,6 +133,66 @@ export default async function AdminAuditPage() {
               )}
             </tbody>
           </table>
+          </div>
+          <div className="divide-y divide-civic-border md:hidden">
+            {entries.length === 0 ? (
+              <p className="p-8 text-center text-sm text-civic-subtle">
+                No audit records logged yet.
+              </p>
+            ) : (
+              entries.map((entry) => {
+                const issueInfo = entry.issue as {
+                  id?: string;
+                  ticket_number?: string;
+                } | null;
+                const authorInfo = entry.author as {
+                  full_name?: string;
+                  role?: string;
+                } | null;
+                return (
+                  <article key={entry.id} className="space-y-2.5 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {issueInfo?.id && issueInfo.ticket_number ? (
+                        <Link href={`/admin/issues/${issueInfo.id}`}>
+                          <TicketNumber value={issueInfo.ticket_number} size="sm" />
+                        </Link>
+                      ) : (
+                        <span className="font-mono text-xs">{entry.issue_id}</span>
+                      )}
+                      <span className="text-[11px] text-civic-subtle tabular-nums">
+                        {formatDateTime(entry.created_at)}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 font-semibold text-civic-heavy">
+                        {entry.update_type}
+                      </span>
+                      {entry.is_internal && (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                          <Lock className="h-2.5 w-2.5" />
+                          INTERNAL
+                        </span>
+                      )}
+                      {entry.previous_status && entry.new_status && (
+                        <span className="text-[11px] text-civic-subtle">
+                          {entry.previous_status} → {entry.new_status}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-civic-subtle">
+                      {authorInfo?.full_name || 'System'}
+                      {authorInfo?.role ? ` · ${authorInfo.role}` : ''}
+                    </p>
+                    {entry.comment && (
+                      <p className="break-words text-sm leading-5 text-civic-heavy">
+                        {entry.comment}
+                      </p>
+                    )}
+                  </article>
+                );
+              })
+            )}
+          </div>
         </CardContent>
       </Card>
     </div>

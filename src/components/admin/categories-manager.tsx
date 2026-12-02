@@ -132,7 +132,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5">
-          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <form onSubmit={handleCreate} className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
             <Input
               value={name}
               onChange={(e) => {
@@ -175,7 +175,8 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
       </Card>
 
       <Card>
-        <CardContent className="p-0 overflow-x-auto">
+        <CardContent className="p-0">
+          <div className="hidden overflow-x-auto md:block">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-civic-border bg-slate-50 text-xs font-semibold uppercase tracking-wider text-civic-subtle">
               <tr>
@@ -187,7 +188,13 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
               </tr>
             </thead>
             <tbody className="divide-y divide-civic-border">
-              {categories.map((cat) => (
+              {categories.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-civic-subtle">
+                    No complaint categories have been configured yet.
+                  </td>
+                </tr>
+              ) : categories.map((cat) => (
                 <tr key={cat.id}>
                   <td className="px-4 py-3 font-mono text-xs font-semibold text-civic-heavy">
                     {cat.code}
@@ -231,6 +238,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
                       disabled={busy}
                       onClick={() => void handleDelete(cat)}
                       className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      aria-label={`Delete ${cat.name} category`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -239,6 +247,64 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
               ))}
             </tbody>
           </table>
+          </div>
+          <div className="divide-y divide-civic-border md:hidden">
+            {categories.length === 0 ? (
+              <p className="p-8 text-center text-sm text-civic-subtle">
+                No complaint categories have been configured yet.
+              </p>
+            ) : categories.map((cat) => (
+              <div key={cat.id} className="space-y-3 p-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-civic-heavy">{cat.name}</p>
+                    <span className="font-mono text-[11px] text-civic-subtle">{cat.code}</span>
+                  </div>
+                  {cat.description && (
+                    <p className="mt-1 text-xs leading-5 text-civic-subtle">{cat.description}</p>
+                  )}
+                  <p className="mt-2 text-xs text-civic-subtle">
+                    Default department: {cat.default_department || 'Not set'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                      cat.is_active
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {cat.is_active ? 'Active' : 'Inactive'}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void toggleActive(cat)}
+                      className="gap-1"
+                    >
+                      <Power className="h-3.5 w-3.5" />
+                      {cat.is_active ? 'Disable' : 'Enable'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void handleDelete(cat)}
+                      className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                      aria-label={`Delete ${cat.name} category`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </CardContent>
       </Card>
     </div>

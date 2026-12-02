@@ -5,6 +5,7 @@ import { PlusCircle } from 'lucide-react';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/button';
 import { MyReportsClient } from '@/components/student/my-reports-client';
+import { PageHeader } from '@/components/shared/page-header';
 import type { CategoryRecord, IssueItem } from '@/types/app.types';
 
 export default async function MyReportsPage() {
@@ -27,20 +28,19 @@ export default async function MyReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">My Reports</h1>
-          <p className="text-sm text-civic-subtle">
-            View and search all infrastructure complaints you have filed.
-          </p>
-        </div>
-        <Link href="/report">
+      <PageHeader
+        eyebrow="Your activity"
+        title="My Reports"
+        description="View and search all infrastructure complaints you have filed."
+        actions={
+          <Link href="/report">
           <Button className="gap-2">
             <PlusCircle className="h-4 w-4" />
             New Complaint
           </Button>
-        </Link>
-      </div>
+          </Link>
+        }
+      />
 
       <MyReportsClient
         issues={(issues ?? []) as IssueItem[]}

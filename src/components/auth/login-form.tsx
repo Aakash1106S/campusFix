@@ -107,7 +107,7 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md space-y-6">
+    <div className="w-full max-w-[440px] space-y-6 rounded-[28px] border border-civic-border bg-white p-6 shadow-[0_24px_70px_-45px_rgba(15,47,99,0.38)] sm:p-9">
       <div className="space-y-2">
         <Link href="/" className="inline-flex items-center gap-2.5 text-civic-heavy lg:hidden">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-civic-blue text-white">
@@ -115,11 +115,12 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
           </div>
           <span className="text-lg font-bold tracking-tight">CampusFix</span>
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-civic-blue">Welcome back</p>
+        <h1 className="text-3xl font-medium tracking-[-0.055em] text-civic-heavy">
           Sign in to CampusFix
         </h1>
-        <p className="text-sm text-civic-subtle">
-          Kalvium Campus Infrastructure Portal for Students &amp; Facility Administrators.
+        <p className="text-sm leading-6 text-civic-subtle">
+          Access your reports, updates and campus operations.
         </p>
       </div>
 
@@ -145,6 +146,7 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
       {serverError && (
         <div
           role="alert"
+          aria-live="polite"
           className="rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 flex items-start gap-2.5"
         >
           <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
@@ -155,7 +157,7 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="email" className="block text-sm font-medium text-civic-heavy">
-            Email Address
+            Email address
           </label>
           <div className="relative">
             <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-civic-subtle" />
@@ -165,11 +167,13 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
               autoComplete="email"
               placeholder="you@example.com"
               className="pl-10"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
               {...register('email')}
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-rose-600">{errors.email.message}</p>
+            <p id="login-email-error" className="text-xs text-rose-600">{errors.email.message}</p>
           )}
         </div>
 
@@ -185,11 +189,13 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
               autoComplete="current-password"
               placeholder="Enter your password"
               className="pl-10"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'login-password-error' : undefined}
               {...register('password')}
             />
           </div>
           {errors.password && (
-            <p className="text-xs text-rose-600">{errors.password.message}</p>
+            <p id="login-password-error" className="text-xs text-rose-600">{errors.password.message}</p>
           )}
         </div>
 
@@ -208,8 +214,8 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-civic-border pt-4 text-center text-sm text-civic-subtle">
-        New Kalvium student?{' '}
+      <div className="border-t border-civic-border pt-5 text-center text-sm text-civic-subtle">
+        New to CampusFix?{' '}
         <Link href="/register" className="font-semibold text-civic-blue hover:underline">
           Create a student account
         </Link>

@@ -30,14 +30,14 @@ interface AnalyticsChartsProps {
 }
 
 const PIE_COLORS = [
-  '#2563EB',
-  '#06B6D4',
+  '#2563C9',
+  '#0B6E97',
   '#10B981',
   '#F59E0B',
   '#8B5CF6',
   '#EF4444',
   '#64748B',
-  '#0F172A',
+  '#0F2F63',
 ];
 
 export function AnalyticsCharts({
@@ -68,8 +68,8 @@ export function AnalyticsCharts({
                 <Area
                   type="monotone"
                   dataKey="count"
-                  stroke="#2563EB"
-                  fill="#DBEAFE"
+                  stroke="#2563C9"
+                  fill="#DCE8FB"
                   strokeWidth={2}
                 />
               </AreaChart>
@@ -128,7 +128,7 @@ export function AnalyticsCharts({
                 <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B' }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#06B6D4" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="count" fill="#5790E6" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -157,7 +157,7 @@ export function AnalyticsCharts({
                   tick={{ fontSize: 11, fill: '#64748B' }}
                 />
                 <Tooltip />
-                <Bar dataKey="count" fill="#2563EB" radius={[0, 6, 6, 0]} />
+                <Bar dataKey="count" fill="#2563C9" radius={[0, 6, 6, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}

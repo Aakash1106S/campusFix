@@ -59,7 +59,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       <CardHeader className="border-b border-civic-border">
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Account &amp; Profile Settings</CardTitle>
+            <CardTitle className="text-xl font-medium tracking-[-0.04em]">Account &amp; Profile Settings</CardTitle>
             <CardDescription>
               Manage your contact metadata. Role and verified email are protected by database policy.
             </CardDescription>
