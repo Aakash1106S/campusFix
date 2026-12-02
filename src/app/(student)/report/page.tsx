@@ -2,6 +2,7 @@ import React from 'react';
 import { redirect } from 'next/navigation';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { MultiStepReportForm } from '@/components/student/multi-step-report-form';
+import { PageHeader } from '@/components/shared/page-header';
 import type { CampusLocation, CategoryRecord } from '@/types/app.types';
 
 export default async function ReportIssuePage() {
@@ -26,17 +27,12 @@ export default async function ReportIssuePage() {
 
   return (
     <div className="space-y-6">
-      <div className="mx-auto max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-wider text-civic-cyan">
-          Issue Intake Wizard
-        </p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-civic-heavy">
-          Report a Campus Infrastructure Problem
-        </h1>
-        <p className="mt-1 text-sm text-civic-subtle">
-          Every report generates a unique tracking ticket and enters the Kalvium facilities triage queue.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="New report · Step-by-step"
+        title="Report a campus issue"
+        description="Add the details that will help the campus team understand, locate and address the issue."
+        className="mx-auto w-full max-w-3xl"
+      />
 
       <MultiStepReportForm
         categories={(categories ?? []) as CategoryRecord[]}

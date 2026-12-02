@@ -22,24 +22,24 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-screen bg-civic-canvas">
-      <div className="lg:pl-[280px] flex flex-col min-h-screen">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-civic-border bg-white/95 px-4 sm:px-6 lg:px-8 backdrop-blur">
+      <div className="flex min-h-screen min-w-0 flex-col xl:pl-64">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-civic-border/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="lg:hidden">
+            <div className="xl:hidden">
               <AdminSidebar />
             </div>
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               <AdminSidebar />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-civic-subtle">
-              Kalvium Facilities Operations Command
+            <span className="hidden text-xs font-medium uppercase tracking-[0.16em] text-civic-subtle sm:inline">
+              Campus operations
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <NotificationBell role="ADMIN" />
             <div className="hidden sm:block text-right">
-              <p className="text-xs font-semibold text-civic-heavy leading-tight">
+              <p className="max-w-32 truncate text-xs font-semibold leading-tight text-civic-heavy">
                 {ctx.profile.full_name}
               </p>
               <p className="text-[11px] font-semibold text-civic-blue">ADMIN</p>
@@ -48,7 +48,7 @@ export default async function AdminLayout({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6 xl:p-7 2xl:p-8">{children}</main>
       </div>
     </div>
   );

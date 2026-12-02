@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Onest } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+const onest = Onest({
   subsets: ['latin'],
+  weight: ['400', '500'],
   display: 'swap',
-  variable: '--font-inter',
+  variable: '--font-onest',
 });
 
 export const metadata: Metadata = {
@@ -20,11 +21,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={onest.variable}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
       </head>
-      <body className="min-h-screen bg-civic-canvas text-civic-heavy antialiased">
+      <body className="min-h-screen bg-civic-canvas font-sans text-civic-heavy antialiased">
         {children}
       </body>
     </html>

@@ -251,6 +251,7 @@ export function AdminIssueManager({
     <div className="space-y-6">
       {feedback && (
         <div
+          aria-live="polite"
           className={`rounded-xl border p-4 text-xs flex items-center gap-2.5 ${
             feedback.type === 'ok'
               ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
@@ -308,10 +309,10 @@ export function AdminIssueManager({
           </Card>
 
           {/* Advisory Gemini AI Card */}
-          <Card className="border-cyan-200 bg-cyan-50/30">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+          <Card className="border-blue-100 bg-[#f7f9fd]">
+            <CardHeader className="flex flex-col gap-4 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle className="text-base flex items-center gap-2 text-cyan-950">
+                <CardTitle className="flex items-center gap-2 text-base text-[#0f2f63]">
                   <Sparkles className="h-4 w-4 text-civic-cyan" />
                   Gemini Advisory Triage ({issue.ai_status})
                 </CardTitle>
@@ -319,7 +320,7 @@ export function AdminIssueManager({
                   Strictly advisory suggestions. Administrator confirmation is required before modifying ticket fields.
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   size="sm"
@@ -342,11 +343,11 @@ export function AdminIssueManager({
                 )}
               </div>
             </CardHeader>
-            <CardContent className="text-xs space-y-2">
+            <CardContent className="space-y-2 text-xs">
               {issue.ai_summary ? (
                 <>
-                  <p className="text-cyan-950 font-medium">{issue.ai_summary}</p>
-                  <div className="flex flex-wrap gap-4 text-cyan-900">
+                  <p className="font-medium text-[#0f2f63]">{issue.ai_summary}</p>
+                  <div className="flex flex-wrap gap-4 text-[#315d90]">
                     <span>
                       Suggested Category: <strong>{issue.ai_suggested_category}</strong>
                     </span>

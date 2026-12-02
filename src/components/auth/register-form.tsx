@@ -107,12 +107,12 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
 
   if (verificationEmailSent) {
     return (
-      <div className="w-full max-w-md space-y-5 rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+      <div className="w-full max-w-[440px] space-y-5 rounded-[28px] border border-emerald-200 bg-white p-7 shadow-[0_24px_70px_-45px_rgba(15,47,99,0.38)] sm:p-9">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-xl font-bold text-civic-heavy">Verify your email address</h2>
+          <h2 className="text-2xl font-medium tracking-[-0.04em] text-civic-heavy">Verify your email address</h2>
           <p className="text-sm text-civic-subtle leading-relaxed">
             We sent a verification link to{' '}
             <span className="font-semibold text-civic-heavy">{verificationEmailSent}</span>. Click
@@ -132,7 +132,7 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
   }
 
   return (
-    <div className="w-full max-w-md space-y-5">
+    <div className="w-full max-w-[440px] space-y-5 rounded-[28px] border border-civic-border bg-white p-6 shadow-[0_24px_70px_-45px_rgba(15,47,99,0.38)] sm:p-9">
       <div className="space-y-1.5">
         <Link href="/" className="inline-flex items-center gap-2.5 text-civic-heavy lg:hidden">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-civic-blue text-white">
@@ -140,11 +140,12 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
           </div>
           <span className="text-lg font-bold tracking-tight">CampusFix</span>
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-civic-blue">Get started</p>
+        <h1 className="text-3xl font-medium tracking-[-0.055em] text-civic-heavy">
           Student Registration
         </h1>
-        <p className="text-sm text-civic-subtle">
-          Open registration using any valid email address. Accounts start with the Student role.
+        <p className="text-sm leading-6 text-civic-subtle">
+          Create your student account to report and follow campus issues.
         </p>
       </div>
 
@@ -163,6 +164,7 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
       {serverError && (
         <div
           role="alert"
+          aria-live="polite"
           className="rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 flex items-start gap-2.5"
         >
           <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
@@ -181,11 +183,13 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
               id="fullName"
               placeholder="Aarav Sharma"
               className="pl-10"
+              aria-invalid={Boolean(errors.fullName)}
+              aria-describedby={errors.fullName ? 'register-name-error' : undefined}
               {...register('fullName')}
             />
           </div>
           {errors.fullName && (
-            <p className="text-xs text-rose-600">{errors.fullName.message}</p>
+            <p id="register-name-error" className="text-xs text-rose-600">{errors.fullName.message}</p>
           )}
         </div>
 
@@ -201,11 +205,13 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
               autoComplete="email"
               placeholder="aarav@example.com"
               className="pl-10"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'register-email-error' : undefined}
               {...register('email')}
             />
           </div>
           {errors.email && (
-            <p className="text-xs text-rose-600">{errors.email.message}</p>
+            <p id="register-email-error" className="text-xs text-rose-600">{errors.email.message}</p>
           )}
         </div>
 
@@ -253,11 +259,13 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
               autoComplete="new-password"
               placeholder="Minimum 8 characters"
               className="pl-10"
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'register-password-error' : undefined}
               {...register('password')}
             />
           </div>
           {errors.password && (
-            <p className="text-xs text-rose-600">{errors.password.message}</p>
+            <p id="register-password-error" className="text-xs text-rose-600">{errors.password.message}</p>
           )}
         </div>
 
@@ -273,11 +281,13 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
               autoComplete="new-password"
               placeholder="Repeat password"
               className="pl-10"
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? 'register-confirm-error' : undefined}
               {...register('confirmPassword')}
             />
           </div>
           {errors.confirmPassword && (
-            <p className="text-xs text-rose-600">{errors.confirmPassword.message}</p>
+            <p id="register-confirm-error" className="text-xs text-rose-600">{errors.confirmPassword.message}</p>
           )}
         </div>
 
@@ -296,7 +306,7 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-civic-border pt-4 text-center text-sm text-civic-subtle">
+      <div className="border-t border-civic-border pt-5 text-center text-sm text-civic-subtle">
         Already registered?{' '}
         <Link href="/login" className="font-semibold text-civic-blue hover:underline">
           Sign in instead

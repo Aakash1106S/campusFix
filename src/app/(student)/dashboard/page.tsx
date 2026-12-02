@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { StatusBadge } from '@/components/shared/status-badge';
 import { PriorityBadge } from '@/components/shared/priority-badge';
 import { TicketNumber } from '@/components/shared/ticket-number';
+import { PageHeader } from '@/components/shared/page-header';
 import { formatDateTime } from '@/lib/utils';
 import type { IssuePriority, IssueStatus } from '@/types/app.types';
 
@@ -39,8 +40,11 @@ export default async function StudentDashboardPage({
   const allIssues = issues ?? [];
   const totalCount = allIssues.length;
   const resolvedCount = allIssues.filter((i) => i.status === 'RESOLVED').length;
-  const activeCount = allIssues.filter(
-    (i) => !['RESOLVED', 'REJECTED'].includes(i.status)
+  const reviewCount = allIssues.filter((i) =>
+    ['REPORTED', 'UNDER_REVIEW', 'REOPENED'].includes(i.status)
+  ).length;
+  const inProgressCount = allIssues.filter((i) =>
+    ['APPROVED', 'ACKNOWLEDGED', 'ASSIGNED', 'IN_PROGRESS'].includes(i.status)
   ).length;
 
   return (
@@ -52,83 +56,90 @@ export default async function StudentDashboardPage({
         </div>
       )}
 
-      {/* Welcome & Quick Action Banner */}
-      <div className="rounded-2xl border border-civic-border bg-white p-6 shadow-sm flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <p className="text-xs font-bold uppercase tracking-wider text-civic-cyan">
-            Kalvium Campus Maintenance Portal
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-            Welcome back, {ctx.profile.full_name}
-          </h1>
-          <p className="text-sm text-civic-subtle">
-            Submit infrastructure defects with location precision and track repairs from review to resolution.
-          </p>
-        </div>
-
-        <Link href="/report" className="shrink-0">
-          <Button size="lg" className="w-full md:w-auto gap-2">
-            <PlusCircle className="h-4 w-4" />
-            Report an Issue
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow="Student portal"
+        title={`Welcome back, ${ctx.profile.full_name}`}
+        description="Track your campus reports and follow their progress through resolution."
+        actions={
+          <Link href="/report">
+            <Button className="gap-2">
+              <PlusCircle className="h-4 w-4" />
+              Report an Issue
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Real Database Summary Counters */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>Total Reported</span>
+              <span>Total reports</span>
               <FileStack className="h-4 w-4 text-civic-blue" />
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-civic-heavy">
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-civic-heavy">
               {totalCount}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            All infrastructure complaints you have filed
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Reports you have filed
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
-              <span>Active / In Progress</span>
-              <Clock className="h-4 w-4 text-amber-500" />
+              <span>Needs review</span>
+              <Clock className="h-4 w-4 text-civic-blue" />
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-civic-heavy">
-              {activeCount}
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-civic-heavy">
+              {reviewCount}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Awaiting review, dispatch, or active repair
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Submitted or awaiting follow-up
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
+            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+              <span>In progress</span>
+              <Clock className="h-4 w-4 text-amber-500" />
+            </CardDescription>
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-civic-heavy">
+              {inProgressCount}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Assigned or being worked on
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
               <span>Resolved</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-civic-heavy">
+            <CardTitle className="text-2xl font-medium tracking-[-0.05em] tabular-nums text-civic-heavy">
               {resolvedCount}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
-            Completed repairs (7-day reopen protection)
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
+            Resolved reports
           </CardContent>
         </Card>
       </div>
 
       {/* Recent Reports */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between border-b border-civic-border pb-4">
+        <CardHeader className="flex flex-col gap-3 border-b border-civic-border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
             <CardTitle className="text-lg">Your Recent Reports</CardTitle>
             <CardDescription>
-              Live status updates and assigned maintenance units for your tickets
+              Current status and assignment details for your reports
             </CardDescription>
           </div>
           <Link href="/my-reports">
@@ -158,7 +169,7 @@ export default async function StudentDashboardPage({
                 <Link
                   key={issue.id}
                   href={`/issues/${issue.id}`}
-                  className="flex flex-col gap-3 p-5 hover:bg-slate-50/80 transition-colors sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 p-4 transition-colors hover:bg-slate-50/80 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

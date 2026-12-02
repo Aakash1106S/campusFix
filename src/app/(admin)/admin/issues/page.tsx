@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { TriageQueueClient } from '@/components/admin/triage-queue-client';
 import type { CategoryRecord, IssueItem } from '@/types/app.types';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminIssuesPage() {
   const ctx = await getAuthenticatedContext();
@@ -23,14 +24,11 @@ export default async function AdminIssuesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-          Issue Management &amp; Triage Queue
-        </h1>
-        <p className="text-sm text-civic-subtle">
-          Search, filter, prioritize, assign maintenance units, and export campus issue records.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Reports"
+        title="Issue Management & Triage Queue"
+        description="Search, filter, prioritize, assign maintenance units, and export campus issue records."
+      />
 
       <TriageQueueClient
         issues={(issues ?? []) as IssueItem[]}

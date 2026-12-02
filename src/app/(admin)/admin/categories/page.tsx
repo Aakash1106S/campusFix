@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { CategoriesManager } from '@/components/admin/categories-manager';
 import type { CategoryRecord } from '@/types/app.types';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminCategoriesPage() {
   const ctx = await getAuthenticatedContext();
@@ -18,14 +19,11 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-          Complaint Category Management
-        </h1>
-        <p className="text-sm text-civic-subtle">
-          Control the infrastructure complaint taxonomy available across Kalvium CampusFix.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Catalog"
+        title="Complaint Category Management"
+        description="Control the infrastructure complaint taxonomy available across Kalvium CampusFix."
+      />
       <CategoriesManager initialCategories={(categories ?? []) as CategoryRecord[]} />
     </div>
   );

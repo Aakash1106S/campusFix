@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { getAuthenticatedContext } from '@/lib/supabase/server';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AnalyticsCharts } from '@/components/admin/analytics-charts';
+import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminAnalyticsPage() {
   const ctx = await getAuthenticatedContext();
@@ -44,54 +45,51 @@ export default async function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-civic-heavy">
-          Campus Infrastructure Analytics
-        </h1>
-        <p className="text-sm text-civic-subtle">
-          All metrics below are computed directly from live PostgreSQL issue records.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Insights"
+        title="Campus Infrastructure Analytics"
+        description="All metrics below are computed directly from live PostgreSQL issue records."
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="text-xs font-semibold uppercase tracking-wider">
               Total Logged Incidents
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">{rows.length}</CardTitle>
+            <CardTitle className="text-2xl font-medium tabular-nums">{rows.length}</CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
             Cumulative historical complaint count
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="text-xs font-semibold uppercase tracking-wider">
               Resolution Rate
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums text-emerald-700">
+            <CardTitle className="text-2xl font-medium tabular-nums text-emerald-700">
               {rows.length > 0
                 ? `${Math.round((resolvedRows.length / rows.length) * 100)}%`
                 : '0%'}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
             {resolvedRows.length} resolved tickets
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-2">
+          <CardHeader className="p-4 pb-2">
             <CardDescription className="text-xs font-semibold uppercase tracking-wider">
               Mean Resolution Time
             </CardDescription>
-            <CardTitle className="text-3xl font-bold tabular-nums">
+            <CardTitle className="text-2xl font-medium tabular-nums">
               {avgResolutionHours !== null ? `${avgResolutionHours} hrs` : '—'}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-civic-subtle">
+          <CardContent className="px-4 pb-4 pt-0 text-xs text-civic-subtle">
             Computed from resolved ticket timestamps
           </CardContent>
         </Card>
