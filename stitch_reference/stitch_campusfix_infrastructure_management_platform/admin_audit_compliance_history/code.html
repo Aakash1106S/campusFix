@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"on-tertiary-fixed":"#00174b","on-tertiary":"#ffffff","on-tertiary-container":"#497cff","surface-container-lowest":"#ffffff","surface-tint":"#565e74","on-primary-fixed":"#131b2e","error":"#ba1a1a","primary-fixed-dim":"#bec6e0","on-secondary-fixed":"#001f26","surface":"#f8f9ff","on-background":"#0b1c30","on-error":"#ffffff","background":"#f8f9ff","tertiary":"#000000","surface-container-low":"#eff4ff","error-container":"#ffdad6","primary":"#000000","surface-container-highest":"#d3e4fe","surface-container":"#e5eeff","on-secondary-container":"#006172","on-primary-container":"#7c839b","tertiary-container":"#00174b","secondary-fixed-dim":"#4cd7f6","surface-variant":"#d3e4fe","on-tertiary-fixed-variant":"#003ea8","on-secondary-fixed-variant":"#004e5c","on-secondary":"#ffffff","on-error-container":"#93000a","primary-fixed":"#dae2fd","tertiary-fixed":"#dbe1ff","surface-bright":"#f8f9ff","tertiary-fixed-dim":"#b4c5ff","on-surface":"#0b1c30","inverse-on-surface":"#eaf1ff","inverse-surface":"#213145","inverse-primary":"#bec6e0","secondary-container":"#57dffe","on-surface-variant":"#45464d","on-primary":"#ffffff","surface-dim":"#cbdbf5","surface-container-high":"#dce9ff","primary-container":"#131b2e","on-primary-fixed-variant":"#3f465c","outline":"#76777d","secondary":"#00687a","secondary-fixed":"#acedff","outline-variant":"#c6c6cd"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xl":"2rem","gutter":"1.5rem","space-md":"1rem","margin-sm":"1rem","gutter-sm":"1rem","margin":"2rem","space-xs":"0.25rem","space-sm":"0.5rem","space-lg":"1.5rem"},"fontFamily":{"label-lg":["Inter"],"body-sm":["Inter"],"headline-lg-mobile":["Inter"],"label-md":["Inter"],"body-lg":["Inter"],"headline-md":["Inter"],"label-sm":["Inter"],"headline-sm":["Inter"],"body-md":["Inter"],"display":["Inter"],"headline-lg":["Inter"]},"fontSize":{"label-lg":["0.875rem",{"lineHeight":"1.2","letterSpacing":"0.01em","fontWeight":"600"}],"body-sm":["0.75rem",{"lineHeight":"1.5","letterSpacing":"0em","fontWeight":"400"}],"headline-lg-mobile":["1.75rem",{"lineHeight":"1.25","letterSpacing":"-0.02em","fontWeight":"700"}],"label-md":["0.75rem",{"lineHeight":"1.2","letterSpacing":"0.02em","fontWeight":"600"}],"body-lg":["1rem",{"lineHeight":"1.6","letterSpacing":"-0.005em","fontWeight":"400"}],"headline-md":["1.5rem",{"lineHeight":"1.3","letterSpacing":"-0.02em","fontWeight":"600"}],"label-sm":["0.6875rem",{"lineHeight":"1.15","letterSpacing":"0.04em","fontWeight":"700"}],"headline-sm":["1.125rem",{"lineHeight":"1.35","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["0.875rem",{"lineHeight":"1.55","letterSpacing":"0em","fontWeight":"400"}],"display":["3rem",{"lineHeight":"1.15","letterSpacing":"-0.03em","fontWeight":"700"}],"headline-lg":["2.25rem",{"lineHeight":"1.2","letterSpacing":"-0.025em","fontWeight":"700"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-y-auto"><div class="flex flex-col"><div class="h-16 px-space-md flex items-center gap-space-sm bg-surface-container"><div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-secondary-container text-[22px]">domain</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight leading-none">CampusFix</span><span class="font-label-sm text-label-sm px-space-xs py-0.5 rounded-full bg-secondary text-on-secondary uppercase">Ops</span></div><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mt-0.5">Facilities Center</span></div></div><div class="p-space-md"><div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface">North Quad</span></div><span class="font-label-sm text-label-sm text-secondary font-bold uppercase">Live Telemetry</span></div></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-primary-container text-on-primary font-bold shadow-sm"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="overview-command-center" href="#">Overview / Command</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="issue-management" href="#">Issue Management</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="duplicate-review-ai" href="#">Duplicate Review &amp; AI</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="staff-dispatch" href="#">Staff &amp; Dispatch</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="campus-analytics" href="#">Campus Analytics</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="gis-building-schematics" href="#">GIS &amp; Schematics</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all font-label-lg text-label-lg" data-path="audit-compliance" href="#">Audit &amp; Compliance</a></nav></div><div class="p-space-md flex flex-col gap-space-sm"><div class="p-space-sm rounded-lg bg-surface-container-highest flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="w-2 h-2 rounded-full bg-secondary"></span><span class="font-label-sm text-label-sm text-on-surface">System Health</span></div><span class="font-label-sm text-label-sm font-bold text-on-surface">99.98%</span></div><div class="flex items-center gap-space-xs"><a class="flex-1 flex items-center justify-center gap-space-xs px-space-sm py-space-xs rounded-lg bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors" data-path="emergency-dispatch" href="#"><span class="material-symbols-outlined text-[18px]">e911_emergency</span><span class="font-label-sm text-label-sm uppercase font-bold">Hotlink</span></a><a class="w-9 h-9 flex items-center justify-center rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="system-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span></a></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md flex-1 max-w-xl"><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full h-10 pl-10 pr-space-md rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-outline border-0 focus:outline-none focus:ring-2 focus:ring-secondary font-body-sm text-body-sm" placeholder="Search tickets, assets, work orders, personnel..." type="text"/></div></div><div class="flex items-center gap-space-md"><button class="flex items-center gap-space-xs h-10 px-space-md rounded-lg bg-primary-container text-on-primary hover:bg-surface-container-highest hover:text-on-surface font-label-md text-label-md uppercase tracking-wider transition-all" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>Create Work Order</span></button><button class="relative w-10 h-10 flex items-center justify-center rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error ring-2 ring-surface"></span></button><div class="h-8 w-px bg-surface-container-high"></div><div class="flex items-center gap-space-sm pl-space-xs"><div class="text-right hidden xl:block"><div class="font-label-md text-label-md text-on-surface leading-snug">Dr. Elena Rostova</div><div class="font-label-sm text-label-sm text-on-surface-variant">Director, Campus Facilities</div></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="relative w-full pt-16 bg-surface px-space-lg py-space-xl"><div class="flex flex-col w-full gap-space-lg">
+<!-- 1. Breadcrumb and Screen Header -->
+<section class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">
+<span>Facilities Operations</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Governance &amp; Compliance</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-secondary font-bold">Audit Logs &amp; Regulatory Ledger</span>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md mt-space-xs">
+<div class="flex flex-col max-w-4xl">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Audit Trail &amp; Regulatory Compliance Ledger</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+          Immutable, cryptographically verified record of all facilities work orders, technician dispatches, life-safety inspections, ADA compliance sign-offs, and environmental health certifications across 48 campus facilities.
+        </p>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm self-start lg:self-center">
+<button class="flex items-center gap-space-xs h-10 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-colors font-label-md text-label-md" type="button">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+<span>Verify SHA-256 Ledger</span>
+</button>
+<button class="flex items-center gap-space-xs h-10 px-space-md rounded-lg bg-primary-container hover:bg-surface-container-highest text-on-primary hover:text-on-surface font-label-md text-label-md transition-all shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Generate Audit Package (PDF/ZIP)</span>
+</button>
+</div>
+</div>
+<!-- Sub-bar: Date range presets & regulatory filters -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pt-space-xs">
+<div class="flex flex-wrap items-center gap-space-xs bg-surface-container-lowest p-1 rounded-xl shadow-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider px-space-sm">Range</span>
+<button class="px-space-sm py-1 rounded-lg bg-surface-container-highest text-on-surface font-label-md text-label-md" type="button">Last 90 Days (Q3 Cycle)</button>
+<button class="px-space-sm py-1 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors" type="button">30D</button>
+<button class="px-space-sm py-1 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors" type="button">90D</button>
+<button class="px-space-sm py-1 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors" type="button">YTD</button>
+<button class="px-space-sm py-1 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md transition-colors" type="button">Custom</button>
+</div>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mr-1">Statutory Presets:</span>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high transition-colors">OSHA Life Safety</span>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high transition-colors">Title IX / Clery Act</span>
+<span class="px-space-sm py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold cursor-pointer">ADA Title III</span>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high transition-colors">EPA Hazardous Waste</span>
+<span class="px-space-sm py-1 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-pointer hover:bg-surface-container-high transition-colors">Standard Dispatch</span>
+</div>
+</div>
+</section>
+<!-- 2. Compliance Health & Verification KPI Ribbon (5 metrics) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Ledger Integrity</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">lock</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">100%</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase">Verified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">0 tamper anomalies across 24,819 hashed blocks.</p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low px-space-xs py-1 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Root Sync</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">2.8s ago</span>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">ADA Barrier SLA</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">accessible</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">99.1%</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">Target ≥ 98%</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">42/42 door actuator &amp; lift tickets closed in &lt;4h window.</p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low px-space-xs py-1 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Statutory Breach</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">0 Instances</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Life-Safety &amp; Fire Code</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">local_fire_department</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">100%</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase">Certified</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">184 bi-monthly safety audits completed on schedule.</p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low px-space-xs py-1 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Open Citations</span>
+<span class="font-label-sm text-label-sm text-secondary font-bold">0 Active</span>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Chain-of-Custody</span>
+<div class="w-7 h-7 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[16px]">fingerprint</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-on-surface">97.8%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Completeness</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">GPS-locked metadata, sign-offs, and dual-photo logs.</p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low px-space-xs py-1 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Missing Attestation</span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">14 Tickets</span>
+</div>
+</div>
+<!-- KPI 5 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pending Statutory Logs</span>
+<div class="w-7 h-7 rounded-lg bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[16px]">priority_high</span>
+</div>
+</div>
+<div class="mt-space-sm">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-headline-md text-headline-md text-error">2</span>
+<span class="font-label-sm text-label-sm text-error font-bold uppercase">Actionable</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1 leading-snug">Boiler safety re-cert (8d) + Chem hood velocity log.</p>
+</div>
+<div class="mt-space-sm pt-space-xs flex items-center justify-between bg-surface-container-low px-space-xs py-1 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Days to Next Deadline</span>
+<span class="font-label-sm text-label-sm text-error font-bold">8 Days</span>
+</div>
+</div>
+</section>
+<!-- 3. Search & Deep Filter Bar -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-10 pr-space-md rounded-lg bg-surface text-on-surface placeholder:text-outline border-0 focus:outline-none focus:ring-2 focus:ring-secondary font-body-sm text-body-sm" placeholder="Search by Audit ID, Ticket #, Technician, Regulation (OSHA/ADA/FERPA), Building, or Action Hash..." type="text"/>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<select class="h-11 px-space-md rounded-lg bg-surface text-on-surface font-label-md text-label-md border-0 focus:outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+<option>Framework: All Regulators</option>
+<option>OSHA 1910 General Industry</option>
+<option>ADA Title III Accessibility</option>
+<option>NFPA 101 Life Safety Code</option>
+<option>EPA 40 CFR Hazardous Materials</option>
+<option>FERPA Privacy Shield</option>
+<option>Campus EHS Standard</option>
+</select>
+<select class="h-11 px-space-md rounded-lg bg-surface text-on-surface font-label-md text-label-md border-0 focus:outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+<option>Event: All Action Types</option>
+<option>Work Order Sign-Off</option>
+<option>Status Override</option>
+<option>Hazard Mitigation</option>
+<option>Photo Sign-off &amp; GPS Lock</option>
+<option>Permission Escalation</option>
+<option>Technician Dispatch</option>
+<option>AI Duplicate Merge</option>
+</select>
+<select class="h-11 px-space-md rounded-lg bg-surface text-on-surface font-label-md text-label-md border-0 focus:outline-none focus:ring-2 focus:ring-secondary cursor-pointer">
+<option>Zone: All 48 Facilities</option>
+<option>Turing Computer Science Hall</option>
+<option>Main Academic Library</option>
+<option>Sterling Science Quad</option>
+<option>Vance Athletic Arena</option>
+<option>Fine Arts Building</option>
+</select>
+<button class="h-11 px-space-md rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>More</span>
+</button>
+<button class="h-11 px-space-md rounded-lg bg-surface hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>CSV</span>
+</button>
+</div>
+</section>
+<!-- 4. Main Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left Column (65% width = 8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<!-- Table header bar -->
+<div class="px-space-md py-space-sm bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">receipt_long</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Cryptographic Audit Ledger</span>
+<span class="px-space-xs py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm uppercase ml-2">Live Merkle Sync</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Displaying 6 of 24,819 records</span>
+</div>
+<!-- Table container -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-space-sm px-space-md">Timestamp &amp; Hash</th>
+<th class="py-space-sm px-space-md">Event &amp; Reference</th>
+<th class="py-space-sm px-space-md">Framework</th>
+<th class="py-space-sm px-space-md">Authorized Actor</th>
+<th class="py-space-sm px-space-md">Verification Proof</th>
+<th class="py-space-sm px-space-md text-right">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container">
+<!-- Row 1: EXPANDED RECORD -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">Today, 10:14:22 AM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9842</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:7f8a...c912</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Work Order Sign-Off</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Broken HVAC &amp; Coolant Anomaly in Turing Lab 308</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Ticket #CF-8921</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                    OSHA 1910.120
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">Hazardous Refrigerant</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">Marcus Vance</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">HVAC Lead #4412</div>
+<div class="text-[11px] font-body-sm text-secondary mt-0.5">Countersigned: Dr. Rostova</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">photo_camera</span>
+<span>2 Geotagged Photos</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">sensors</span>
+<span>VIB-TSC-04 Sensor</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+<!-- EXPANDED DETAIL DRAWER FOR ROW 1 -->
+<tr>
+<td class="p-0 bg-surface-container-low" colspan="6">
+<div class="p-space-md bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+<span class="font-label-md text-label-md text-on-surface font-bold uppercase tracking-wider">Cryptographic Proof &amp; Immutable Verification Drawer</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">MERKLE LEAF: 0x9f1a28...77ba34</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<!-- Sub-card 1: Chain Evidence -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">GPS &amp; Physical Evidence</span>
+<div class="flex items-center gap-1 text-on-surface font-body-sm text-body-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span>37.4275° N, -122.1697° W</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Physical Beacon: Turing CS Hall 3rd Fl, Room 308 (Beacon ID: #BCN-TR-308)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px] mt-1">Technician Badge NFC: Scan verified at 10:11:04 AM</div>
+</div>
+<!-- Sub-card 2: Sensor Telemetry Delta -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Sensor Attestation</span>
+<div class="flex items-center gap-1 text-on-surface font-body-sm text-body-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] text-secondary">device_thermostat</span>
+<span>Thermal Delta: -13.4°F</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">SCADA Telemetry Unit: VIB-TSC-04 Compressor Pressure normal (122 PSI)</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px] mt-1">Refrigerant PPM: 0.00 (Freon R-410A sealed zero-vent)</div>
+</div>
+<!-- Sub-card 3: Sign-Off Chain -->
+<div class="bg-surface-container-lowest p-space-sm rounded-lg flex flex-col justify-between">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Dual Authorization Chain</span>
+<div class="font-body-sm text-body-sm text-on-surface font-semibold mt-1">PKI Cryptographic Key</div>
+<div class="font-mono text-[11px] text-on-surface-variant truncate">0x74fa2189cd5b...ee20a1</div>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<a class="px-space-xs py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors" href="#">View Ticket #CF-8921</a>
+<a class="px-space-xs py-1 rounded bg-secondary text-on-secondary font-label-sm text-label-sm transition-colors" href="#">Download Certificate</a>
+</div>
+</div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">Today, 09:32:05 AM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9841</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:3b1e...f880</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Emergency Isolation Valve Trigger</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Main Library 2nd Floor Archive Water Leak Containment</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Ticket #CF-8935</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                    NFPA 101 / Asset
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">Special Collections Guard</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">Diego Ramirez</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Master Plumber #PLB-9021</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">valve</span>
+<span>Shutoff Valve Log</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">water_drop</span>
+<span>SCADA Flow Meter Drop</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">Today, 08:45:11 AM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9840</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:e49a...2109</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Elevator #2 Emergency Door Actuator</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Priority Override: ADA Mobility Barrier cleared within 18m</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Ticket #CF-8918</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-semibold">
+                    ADA Title III
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">Barrier Free Access</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">AI Triage v3.4</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Supervised: K. Sterling</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">psychology</span>
+<span>AI Confidence 99.4%</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">timer</span>
+<span>Dispatch Timestamp</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">Yesterday, 04:18:50 PM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9839</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:88bc...a331</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Student Reporter Privacy Sanitization</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Auto-redaction of student student ID &amp; dorm room PII</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Ticket #CF-8911</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                    FERPA Privacy
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">Student Record Shield</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">Security Daemon</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">EXIF/Face Blur Pipeline</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">visibility_off</span>
+<span>Sanitized Metadata</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">filter_vintage</span>
+<span>Redaction Mask</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">Yesterday, 01:05:12 PM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9838</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:44aa...bc99</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Biohazard Fume Hood Exhaust Velocity</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Annual Certification &amp; Face-Velocity Calibrated Recert</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Doc #CERT-7712</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                    EPA 40 CFR
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">University EHS Standard</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">Dr. Sarah Al-Mansoor</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">EHS Officer #EHS-8801</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">speed</span>
+<span>Anemometer (104 FPM)</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">workspace_premium</span>
+<span>Digital Certificate</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="bg-surface-container-lowest hover:bg-surface-container-low transition-colors">
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface font-bold">2 days ago, 11:20:00 AM</div>
+<div class="flex items-center gap-1 mt-0.5">
+<span class="font-label-sm text-label-sm text-secondary font-mono">AUD-2024-9837</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant font-mono mt-0.5 text-[11px] truncate w-28">sha256:12ef...d901</div>
+</td>
+<td class="py-space-sm px-space-md align-top max-w-xs">
+<div class="font-label-md text-label-md text-on-surface font-semibold">Emergency Exit Light Battery Replacement</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1 mt-0.5">Periodic batch replacement: 18 units in Vance Arena Egress</p>
+<span class="inline-block mt-1 font-label-sm text-label-sm text-secondary font-mono">Ticket #CF-8890</span>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<span class="inline-block px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface font-label-sm text-label-sm font-semibold">
+                    NFPA 101 Code
+                  </span>
+<div class="text-[11px] font-body-sm text-on-surface-variant mt-1">Egress Illumination</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="font-label-md text-label-md text-on-surface">Jamal Chen</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Support #STR-1102</div>
+</td>
+<td class="py-space-sm px-space-md align-top">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">lightbulb</span>
+<span>Lumens Test Report</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-label-sm text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">battery_charging_full</span>
+<span>90-Min Burn Test</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-md align-top text-right">
+<span class="inline-flex items-center gap-1 px-space-xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm uppercase font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    Compliant
+                  </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Ledger pagination / micro-actions -->
+<div class="px-space-md py-space-sm bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+<span>Continuous Ledger Ingestion active</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold px-2">Page 1 of 414</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (35% width = 4 cols): Regulatory Governance & Certification Readiness Side-Panels -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Panel 1: Regulatory Compliance Standards Health -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">assignment_turned_in</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Standards Health</h2>
+</div>
+<span class="font-label-sm text-label-sm text-secondary font-bold uppercase">Audit Ready</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Standard 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">OSHA General Industry 1910</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">100%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Last external audit: 14 days ago • 0 findings</span>
+</div>
+<!-- Standard 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">ADA Title III Physical Access</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">99.1%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 99.1%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">All 14 reported barriers resolved within SLA</span>
+</div>
+<!-- Standard 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">NFPA 101 Life Safety &amp; Egress</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">98.4%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 98.4%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Quarterly exit doors &amp; strobes verified</span>
+</div>
+<!-- Standard 4 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">EPA / HazMat Containment</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">100%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Chemical storage inventory 100% reconciled</span>
+</div>
+<!-- Standard 5 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">FERPA Student Anonymization</span>
+<span class="font-label-sm text-label-sm font-bold text-secondary">100%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-secondary rounded-full" style="width: 100%"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Zero PII leakage on public or student-facing feeds</span>
+</div>
+</div>
+</div>
+<!-- Panel 2: Chain of Custody & Verification Inspector -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">shield</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Cryptographic Vault</h2>
+</div>
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+</div>
+<div class="p-space-sm rounded-lg bg-primary-container text-on-primary flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider">Merkle Root Hash</span>
+<span class="font-label-sm text-label-sm bg-primary px-space-xs py-0.5 rounded text-secondary-container">HSM-Sealed</span>
+</div>
+<div class="font-mono text-body-sm text-body-sm text-on-primary font-bold tracking-tight">0x89b2c34...4f91e88d</div>
+<div class="flex items-center justify-between text-[11px] text-on-primary-container pt-1">
+<span>Provider: Campus Hardware HSM</span>
+<span>Live sync: 3s ago</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary mt-0.5">key</span>
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Dual-Key Counter-Signatures</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[12px] leading-snug">Level-1 urgent work orders enforce biometric technician scan + facilities director PKI countersign.</p>
+</div>
+</div>
+<div class="flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-secondary mt-0.5">lock_clock</span>
+<div>
+<div class="font-label-md text-label-md text-on-surface font-semibold">Immutable Append-Only</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-[12px] leading-snug">Dispatches cannot be purged or modified after submission. Corrective actions append audit revisions.</p>
+</div>
+</div>
+</div>
+<button class="w-full mt-space-xs py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center justify-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[16px]">policy</span>
+<span>Validate Independent Audit Export</span>
+</button>
+</div>
+<!-- Panel 3: Upcoming Statutory Deadlines & Inspections -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">event_upcoming</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Statutory Deadlines</h2>
+</div>
+<span class="font-label-sm text-label-sm text-error font-bold uppercase">3 Urgent</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Item 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">State Boiler Pressure Recert</span>
+<span class="font-label-sm text-label-sm text-error font-bold px-1.5 py-0.5 rounded bg-error-container">Due 8 Days</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Fine Arts Central Heating Complex #BLR-02</div>
+<div class="flex items-center justify-between mt-1 text-[11px] font-label-sm text-secondary">
+<span>Assigned: Inspector E. Davies</span>
+<span class="hover:underline cursor-pointer">Dispatch WO</span>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Fire Suppression Dry-Pipe Flow Test</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium px-1.5 py-0.5 rounded bg-surface-container">Due 19 Days</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">Sterling Residence Quad, Blocks A-D</div>
+<div class="flex items-center justify-between mt-1 text-[11px] font-label-sm text-secondary">
+<span>Assigned: Fire Safety Tech Squad</span>
+<span class="hover:underline cursor-pointer">Schedule</span>
+</div>
+</div>
+<!-- Item 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex flex-col gap-0.5">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Blue-Light Callbox Radiometrics</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium px-1.5 py-0.5 rounded bg-surface-container">Due 24 Days</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant text-[12px]">North Quad &amp; Perimeter Grounds (64 units)</div>
+<div class="flex items-center justify-between mt-1 text-[11px] font-label-sm text-secondary">
+<span>Assigned: Comm Infrastructure Lead</span>
+<span class="hover:underline cursor-pointer">Schedule</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Footer Summary Ribbon -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md mt-space-xs">
+<div class="flex flex-wrap items-center gap-space-lg">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface font-bold">Ledger Telemetry Active</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">• 24,819 Total Sealed Events</span>
+</div>
+<div class="hidden sm:flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm">
+<span>Retention Horizon: 7 Years (Statutory HEA / Title 34 CFR)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors flex items-center gap-space-xs" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Schedule External Auditor Guest Access</span>
+</button>
+<button class="w-10 h-10 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">help_outline</span>
+</button>
+</div>
+</section>
+</div></main></div></body></html>
