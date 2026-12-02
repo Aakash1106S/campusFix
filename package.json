@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
-    "test:integration": "vitest run tests/integration/supabase-local.test.ts",
+    "test:integration": "node scripts/check-local-supabase-env.mjs && vitest run --config vitest.integration.config.ts tests/integration/supabase-local.test.ts",
     "test:watch": "vitest",
     "test:e2e": "playwright test"
   },

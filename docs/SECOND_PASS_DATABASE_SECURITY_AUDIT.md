@@ -4,6 +4,11 @@
 **Project Directory:** `/home/aakash11/Documents/Projects/CampusFix`  
 **Scope:** End-to-end review of Migrations `01`–`06`, new additive hardening migration `20261202000001_trigger_security_hardening.sql`, RLS policies, private storage upload/view endpoints, and Next.js API/auth integration.
 
+> **Historical review:** This audit covers an earlier migration state and is not a current
+> migration runbook or production assessment. Migrations 08 and 09 are also present now.
+> See `supabase/migrations/README.md` for the canonical nine-file order and
+> `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md` for current recovery safety gates.
+
 ---
 
 ## 1. Evidence Classification

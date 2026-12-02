@@ -37,10 +37,18 @@
 
 ## Phase 3 — Database Integration Testing
 
-Status: **LOCAL SUPABASE INTEGRATION TESTS PASSED**
+Status: **LATEST LOCAL VERIFICATION PASSED**
 
-The complete local Supabase stack and real authenticated clients passed 10 integration tests.
-This does not replace hosted production baseline review or browser/API journey testing.
+On 2026-12-02, migrations 01-09 were applied to a disposable local Supabase database and
+`supabase/diagnostics/verify_campusfix_recovery.sql` passed. The corrected authenticated
+integration suite passed 11/11. The local stack was stopped afterward and no `supabase_`
+containers remained. The reset emitted a non-fatal warning that the configured
+`supabase/seed.sql` file was not present.
+
+The missing-environment preflight exited nonzero when required variables were absent. This
+does not replace hosted production baseline review or browser/API journey testing. The
+legacy superuser SQL security script remains unsuitable for real RLS simulation because it
+does not establish real `auth.uid()`, verified-email, or JWT sessions.
 
 ## Phase 4 — Backend/API
 
@@ -48,7 +56,7 @@ Status: **PARTIALLY COMPLETE**
 - Student attachment route now verifies issue ownership and REPORTED status.
 - Signed upload route now rejects student uploads outside REPORTED status.
 - Existing routes use authenticated context and Zod validation.
-- Full API integration suite remains to be added.
+- Full HTTP/API route and browser end-to-end journeys remain to be added.
 
 ## Phase 5 — Frontend
 
@@ -65,13 +73,17 @@ Status: **IMPLEMENTED WITH FALLBACK**
 
 ## Phase 7 — Testing
 
-Completed:
-- `npx tsc --noEmit`
-- `npm run lint`
-- `npm run test`
-- `npm run build`
-- Disposable PostgreSQL migration and verification execution
-- `npx playwright test` — 4 passed
+Latest verified on 2026-12-02:
+- `npm run test:integration` — 11/11 passed against disposable local Supabase.
+- `npm run test` — 22/22 passed.
+- `npm run lint` — passed.
+- `npx tsc --noEmit` — passed.
+- `npm run build` — passed.
+- Missing-environment preflight — rejected missing variables with a nonzero exit.
+- Migrations 01-09 and read-only migration verification — passed locally.
+- Local Supabase stopped; no `supabase_` containers remained.
+
+Earlier browser test result: `npx playwright test` — 4 passed.
 
 Not completed:
 - Complete authenticated Playwright student/admin journeys

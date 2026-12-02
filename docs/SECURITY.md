@@ -20,6 +20,11 @@ boundary and must not be weakened for frontend convenience.
 
 ## Storage
 
+The hardened integration suite observes existing JWT behavior for inactive, banned, deleted,
+and unverified users. Banning or deleting a user does not imply that this test suite proves
+every already-issued refresh token is revoked; it verifies protected PostgREST reads against
+the existing local session and database eligibility checks.
+
 The private `issue-attachments` bucket stores objects only under:
 
 ```text

@@ -6,16 +6,32 @@
 
 ---
 
-## Phase A — Database Recovery & Hardening (Supabase SQL Editor)
-- [ ] Capture pre-migration Supabase backup/snapshot.
-- [ ] Run `supabase/diagnostics/production_preflight.sql` (read-only) and confirm zero `CONFLICT` rows and all Migration 01 objects `PASS`.
-- [ ] Skip Migration 01 (`20261130000001_initial_schema.sql`).
-- [ ] Execute Migration 02 (`20261130000002_functions_and_triggers.sql`) and verify 6 functions + 6 triggers.
-- [ ] Execute Migration 03 (`20261130000003_row_level_security.sql`) and verify 17 policies + `authenticated` table grants.
-- [ ] Execute Migration 04 (`20261130000004_storage_setup.sql`) and verify private bucket `issue-attachments` + 3 `storage.objects` policies.
-- [ ] Execute Migration 05 (`20261201000001_catalogs_and_lifecycle.sql`) and verify `UNDER_REVIEW`/`APPROVED`, 8 `categories`, 15 `campus_locations`.
-- [ ] Execute Migration 06 (`20261201000002_security_hardening.sql`) and verify `ticket_counters` RLS + `is_active` enforcement.
-- [ ] Execute Migration 07 (`20261202000001_trigger_security_hardening.sql`) and verify fail-closed context + locked-down `PUBLIC`/`anon` function grants.
+## Phase A — Database Migration Planning (No Production SQL Is Authorized Here)
+
+The canonical chronological sequence is all nine files:
+
+1. `supabase/migrations/20261130000001_initial_schema.sql`
+2. `supabase/migrations/20261130000002_functions_and_triggers.sql`
+3. `supabase/migrations/20261130000003_row_level_security.sql`
+4. `supabase/migrations/20261130000004_storage_setup.sql`
+5. `supabase/migrations/20261201000001_catalogs_and_lifecycle.sql`
+6. `supabase/migrations/20261201000002_security_hardening.sql`
+7. `supabase/migrations/20261202000001_trigger_security_hardening.sql`
+8. `supabase/migrations/20261202000002_production_authorization_and_retention.sql`
+9. `supabase/migrations/20261202000003_campusfix_schema_recovery.sql`
+
+Migrations 08 and 09 have different purposes: 08 is a forward corrective authorization,
+lifecycle, retention, storage, and rate-limit migration requiring 01-07; 09 is a
+compatibility/recovery migration for a confirmed partially initialized schema. Migration 09
+must not be blindly replayed against an existing hosted database.
+
+- [ ] For fresh local testing only, apply 01-09 to a disposable local database.
+- [ ] For an existing hosted database, inspect its live schema and migration history without changing it; do not assume the fresh-install sequence applies.
+- [ ] Take and validate a backup, test the reviewed SQL on an isolated copy, and obtain explicit production approval before any recovery.
+- [ ] After any approved migration, run `supabase/diagnostics/verify_campusfix_recovery.sql` through `psql` with `ON_ERROR_STOP` enabled; it is not supported in Supabase SQL Editor. Review every assertion and block rollout on any `FAIL` or nonzero exit.
+- [ ] Treat successful local migration and verification as local evidence only, not proof that production is safe to migrate.
+
+See `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md`, `docs/TESTING.md`, and `supabase/migrations/README.md` for the exact local command, verifier scope, and safety gates.
 
 ## Phase B — Supabase Auth & Security Advisor
 - [ ] Enable **Email** provider with **Confirm email** ON.

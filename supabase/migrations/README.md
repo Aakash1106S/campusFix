@@ -1,25 +1,69 @@
 # CampusFix Supabase Migrations
 
-This directory contains the versioned PostgreSQL schema, security triggers, Row Level Security (RLS), private storage setup, catalog extensions, and hardening migrations for CampusFix.
+This directory contains the versioned schema, authorization, lifecycle, storage, and recovery
+migrations. The canonical chronological order is:
 
-## Prerequisites
-- PostgreSQL 15+ / Supabase Cloud project.
-- Execute migrations in the **Supabase Dashboard SQL Editor** (or via `supabase db push` with matching migration history) using a privileged database role (`postgres`).
-- Never modify Migrations `01`–`06` (`20261130000001` through `20261201000002`); all subsequent adjustments are strictly additive.
+1. `20261130000001_initial_schema.sql` — Creates the initial enums, tables, constraints, and indexes.
+2. `20261130000002_functions_and_triggers.sql` — Adds ticket generation, signup, integrity, lifecycle-audit, and audit-protection functions and triggers.
+3. `20261130000003_row_level_security.sql` — Adds the initial `is_admin()` helper and core application-table RLS policies.
+4. `20261130000004_storage_setup.sql` — Creates the private `issue-attachments` bucket and its initial object policies.
+5. `20261201000001_catalogs_and_lifecycle.sql` — Adds lifecycle values, account/note fields, category and location catalogs, and related triggers and policies.
+6. `20261201000002_security_hardening.sql` — Hardens active-admin checks, profile insertion, signup metadata, and `ticket_counters` RLS.
+7. `20261202000001_trigger_security_hardening.sql` — Hardens trusted-context checks, issue-field integrity, lifecycle logging, and function privileges.
+8. `20261202000002_production_authorization_and_retention.sql` — Tightens verified/active-user RLS and lifecycle/notification controls; adds issue and profile-security archives, private attachment-path rules, shared rate limits, and least-privilege function grants.
+9. `20261202000003_campusfix_schema_recovery.sql` — Validates a partially initialized baseline and restores missing account, catalog, lifecycle, audit, retention, rate-limit, storage, policy, and grant structures.
 
-## Migration Files & Execution Order
+## Fresh local or disposable database
 
-### Fresh Empty Database
-Run all seven migrations sequentially:
-1. `20261130000001_initial_schema.sql` — Extensions, 7 baseline enums, 8 initial tables, constraints, and 13 indexes.
-2. `20261130000002_functions_and_triggers.sql` — Atomic ticket generation, signup trigger, profile/issue integrity triggers, audit logger, and audit immutability.
-3. `20261130000003_row_level_security.sql` — `is_admin()` helper and initial RLS policies on the 7 core domain tables.
-4. `20261130000004_storage_setup.sql` — Private bucket `issue-attachments` (5 MB; JPEG/PNG/WebP) and `storage.objects` policies.
-5. `20261201000001_catalogs_and_lifecycle.sql` — Adds `UNDER_REVIEW` & `APPROVED`, `profiles.is_active`, `issue_updates.is_internal`, `categories` (8 seeded rows), `campus_locations` (15 seeded rows), and FK-backed `issues.category`. *(Execute as its own autocommitted run—never wrap `ALTER TYPE ... ADD VALUE` with DML referencing the new enum labels in a single manual transaction.)*
-6. `20261201000002_security_hardening.sql` — Enables RLS on `ticket_counters`, requires `is_active = TRUE` for admin checks, preserves signup metadata in `handle_new_user()`, and locks down `profiles_insert_policy`.
-7. `20261202000001_trigger_security_hardening.sql` — Replaces trusted-context check with fail-closed `is_trusted_service_context()`, prevents `ticket_number` spoofing, adds `BEFORE INSERT` issue field-injection protection, expands NULL-safe issue update guards across all protected columns, handles re-resolved `resolved_at`, fixes `prevent_audit_tampering()` `search_path` + `ON DELETE CASCADE`, and locks down `PUBLIC` function `EXECUTE` grants.
+Use the complete sequence 01-09 for a fresh local/disposable database. The local Supabase
+`db reset` workflow applies the migrations in chronological order and resets that local
+database; use it only when the local database is disposable. Afterward, run
+`supabase/diagnostics/verify_campusfix_recovery.sql`.
 
-### Existing Production Recovery (Where Migration 01 Already Exists)
-1. **Run `supabase/diagnostics/production_preflight.sql`** (read-only) to confirm all Migration 01 objects exist cleanly.
-2. **Skip Migration 01** (`20261130000001_initial_schema.sql`).
-3. Execute **Migrations 02 → 03 → 04 → 05 → 06 → `20261202000001`** sequentially, verifying after each step per `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md`.
+A successful local run verifies only that local environment. It does not show that an
+existing hosted database is safe to migrate.
+
+## Read-only post-migration verification
+
+`supabase/diagnostics/verify_campusfix_recovery.sql` is a `psql` script: it uses psql
+meta-commands, enables `ON_ERROR_STOP`, and must not be pasted into Supabase SQL Editor.
+From the repository root, run it against the disposable local stack with:
+
+```bash
+docker exec -i supabase_db_CampusFix psql -X -v ON_ERROR_STOP=1 \
+  -U postgres -d postgres < supabase/diagnostics/verify_campusfix_recovery.sql
+```
+
+For any other target, use `psql` with the operator-approved connection configuration and
+the same `-X -v ON_ERROR_STOP=1 -f` options; do so only after the recovery gates below are
+complete. Each missing or mismatched assertion is reported as `FAIL`, and the final
+assertion raises an error so `psql` exits nonzero. A zero exit and final `PASS` mean the
+catalog structure, policies, grants, triggers, and Storage bucket configuration checked by
+the script match the expected migration state at inspection time.
+
+The verifier is read-only. It does not read application rows, execute retention cleanup,
+exercise RLS with real user sessions, test application/API behavior, or prove that a
+production database is safe to migrate. SQL Editor does not support the psql meta-commands
+used here. A successful local result is evidence about the local database only.
+
+## Existing hosted database: recovery is not a fresh install
+
+Do not treat the list above as an instruction to replay all nine files against an existing
+hosted database. Inspect its actual schema and migration history first, take and validate a
+backup, review the exact proposed SQL against that state, and obtain explicit production
+approval before any recovery.
+
+Migration 08 is a forward corrective migration whose header requires migrations 01-07 to be
+present. Migration 09 is a compatibility/recovery migration for a confirmed partially
+initialized schema. It validates expected baseline objects and rebuilds application policies;
+it does not replay migrations 01-08. **Do not blindly replay Migration 09 against an existing
+production database.** Determine from inspection whether its preconditions and effects are
+appropriate for that database. The historical `supabase/diagnostics/production_preflight.sql`
+covers only its earlier Migration 01-06 scope and is insufficient for current production
+authorization or recovery approval. No migration should be applied until the reviewed
+recovery plan is approved and tested against an isolated copy.
+
+After an approved recovery, run `supabase/diagnostics/verify_campusfix_recovery.sql` and
+review its results through `psql` using an approved connection configuration. Passing this
+local verification script, or a successful local migration, does not establish production
+safety.

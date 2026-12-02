@@ -1487,7 +1487,27 @@ FOR ALL TO authenticated
 USING (public.is_admin())
 WITH CHECK (public.is_admin());
 
--- 13. FUNCTION OWNERSHIP, SEARCH PATHS AND LEAST-PUBLICITY GRANTS
+-- 13. APPLICATION TABLE PRIVILEGES
+-- RLS controls row access; these grants provide the required SQL operations.
+-- No direct access is granted to ticket counters or internal system tables.
+
+GRANT SELECT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.issues TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.assignments TO authenticated;
+GRANT SELECT ON public.issue_updates TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.issue_groups TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.issue_group_members TO authenticated;
+GRANT SELECT, UPDATE ON public.notifications TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.categories TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.campus_locations TO authenticated;
+
+-- Narrow service-role access to the issue triage and duplicate-detection route.
+GRANT SELECT, UPDATE ON public.issues TO service_role;
+GRANT SELECT, INSERT ON public.issue_groups TO service_role;
+GRANT SELECT, INSERT ON public.issue_group_members TO service_role;
+
+-- 14. FUNCTION OWNERSHIP, SEARCH PATHS AND LEAST-PUBLICITY GRANTS
+
 ALTER FUNCTION public.is_trusted_service_context() OWNER TO postgres;
 ALTER FUNCTION public.is_current_user_active_verified() OWNER TO postgres;
 ALTER FUNCTION public.is_admin() OWNER TO postgres;

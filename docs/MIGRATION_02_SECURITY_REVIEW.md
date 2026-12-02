@@ -10,6 +10,11 @@
 - `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md`
 
 > **Notice:** Read-only security audit only. No SQL was executed against Supabase, no existing migrations were modified, and `.env.local` was not accessed.
+>
+> **Historical review:** Findings and proposed migration placement below refer to an earlier
+> migration state and are not current deployment instructions. Migrations 07-09 now exist;
+> use `supabase/migrations/README.md` for the canonical nine-file order and
+> `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md` for recovery safety gates.
 
 ---
 

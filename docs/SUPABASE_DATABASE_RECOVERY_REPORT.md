@@ -2,8 +2,14 @@
 
 **Investigation Date:** 2026-12-02  
 **Project Directory:** `/home/aakash11/Documents/Projects/CampusFix`  
-**Investigation Scope:** Read-only forensic comparison of observed Supabase database state against all six migrations in `supabase/migrations/` and all SQL definitions in the repository.  
+**Investigation Scope:** Historical read-only forensic comparison of an observed Supabase database state against migrations 01-06 as described at the time of this report. This report does not assess migrations 07-09 or the current hosted schema.
 **Safety Posture:** Zero SQL executed against Supabase, zero migrations modified, zero objects dropped/reset, zero secrets accessed.
+
+> **Historical record - not an execution plan:** The recovery steps later in this report are
+> obsolete and must not be followed. Use the current nine-migration order in
+> `supabase/migrations/README.md` and the safety gates in
+> `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md`. No existing hosted database should be
+> changed without schema inspection, a validated backup, reviewed SQL, and explicit approval.
 
 ---
 
@@ -107,9 +113,11 @@ Because `ticket_counters` exists and 0 functions/triggers exist, the database cl
 
 ---
 
-## 5. Safe Non-Destructive Recovery Sequence
+## 5. Archived Recovery Sequence (Obsolete - Do Not Execute)
 
-> **Rule:** Never `DROP TABLE`, `TRUNCATE`, or reset the database. Execute every step below in order.
+> The steps in this historical section cover only the earlier migrations and are not a
+> current procedure. Do not execute them. The canonical file list now contains migrations
+> 01-09; an existing hosted database requires its own inspected and approved recovery plan.
 
 ### Step 1: Read-Only Pre-Flight Verification (Run in Supabase SQL Editor)
 Paste and run the consolidated read-only script at `supabase/diagnostics/production_preflight.sql` inside the Supabase SQL Editor. It executes only `SELECT` queries against system catalogs and returns one unified table with columns:
@@ -153,6 +161,12 @@ Paste and run the consolidated read-only script at `supabase/diagnostics/product
 - Enables RLS on `ticket_counters`, enforces `is_active = TRUE` in `is_admin()` & triggers, preserves signup metadata in `handle_new_user()`, and locks down `profiles_insert_policy` + `tr_protect_profile_insert_security`.
 
 ### Step 9: Post-Recovery Read-Only Verification
+
+This entire section is archived and must not be used as a current recovery procedure. Its
+SQL Editor examples are historical manual checks, not the current comprehensive verifier.
+The current `supabase/diagnostics/verify_campusfix_recovery.sql` requires `psql` and cannot
+be pasted into SQL Editor; follow `docs/TESTING.md` and the approved recovery plan instead.
+
 Confirm final schema integrity in Supabase SQL Editor:
 ```sql
 -- Expect 10 tables in public, all with rls_enabled = true

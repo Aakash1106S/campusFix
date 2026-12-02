@@ -3,12 +3,14 @@
 --
 -- STRICTLY READ-ONLY:
 --   Contains ONLY SELECT / CTE queries. Does NOT create, alter, drop, insert, update, or delete any objects.
---   Safe to run in Supabase SQL Editor against the production database before executing recovery migrations 02-06.
+--   Historical baseline diagnostic: it covers the earlier Migration 01-06 recovery state only.
+--   It does not verify the full current Migration 01-09 state and is not sufficient to authorize production recovery.
+--   For the current post-migration checks, see supabase/diagnostics/verify_campusfix_recovery.sql.
 --
 -- Returns a single consolidated result set with status values:
 --   PASS     -> Expected baseline object exists cleanly (or no conflict detected)
---   MISSING  -> Expected object does not exist yet (normal for unapplied migrations 02-06; action needed if Migration 01 object)
---   CONFLICT -> Existing/legacy object could block or weaken migrations 02-06 and must be inspected before proceeding
+--   MISSING  -> Expected earlier baseline object is absent; interpret in the historical Migration 01-06 scope only.
+--   CONFLICT -> An existing/legacy object may conflict with the historical Migration 01-06 setup; inspect before action.
 
 WITH
 -- 1. EXPECTED ENUM DEFINITIONS (Migration 01 baseline + Migration 05 additions)

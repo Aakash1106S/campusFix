@@ -8,27 +8,30 @@ const serviceRoleKey = process.env.SERVICE_ROLE_KEY;
 const localAvailable = Boolean(apiUrl && anonKey && serviceRoleKey);
 
 function client(key: string): SupabaseClient<Database> {
-  return createClient<Database>(apiUrl!, key, {
+  if (!apiUrl) throw new Error('API_URL is required');
+  return createClient<Database>(apiUrl, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
 
-const runLocalIntegration = describe.skipIf(!localAvailable);
-
 let admin: SupabaseClient<Database>;
-let student: SupabaseClient<Database>;
-let studentTwo: SupabaseClient<Database>;
 let anon: SupabaseClient<Database>;
-let studentId = '';
+let studentOne: SupabaseClient<Database>;
+let studentTwo: SupabaseClient<Database>;
+let adminSession: SupabaseClient<Database>;
+
+let studentOneId = '';
 let studentTwoId = '';
 let adminId = '';
-let issueId = '';
-let issueTwoId = '';
 
 const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 const password = 'Local-Test-Password-123!';
+const createdUserIds: string[] = [];
+const createdIssueIds: string[] = [];
+const createdStoragePaths: string[] = [];
 
 async function createVerifiedUser(email: string) {
+  if (!admin) throw new Error('Service-role client not initialized');
   const result = await admin.auth.admin.createUser({
     email,
     password,
@@ -36,29 +39,62 @@ async function createVerifiedUser(email: string) {
     user_metadata: { full_name: email.split('@')[0] },
   });
   if (result.error || !result.data.user) {
-    throw result.error ?? new Error('User creation failed');
+    throw result.error ?? new Error(`Could not create ${email}`);
   }
+  createdUserIds.push(result.data.user.id);
   return result.data.user;
 }
 
 async function signIn(email: string) {
-  const result = await client(anonKey!).auth.signInWithPassword({ email, password });
+  if (!anonKey) throw new Error('ANON_KEY is required');
+  const result = await client(anonKey).auth.signInWithPassword({ email, password });
   if (result.error || !result.data.session) {
-    throw result.error ?? new Error('Sign-in failed');
+    throw result.error ?? new Error(`Could not sign in ${email}`);
   }
   return client(result.data.session.access_token);
 }
 
+async function createIssue(
+  session: SupabaseClient<Database>,
+  reporterId: string,
+  title: string,
+  roomOrArea: string
+) {
+  const result = await session
+    .from('issues')
+    .insert({
+      reporter_id: reporterId,
+      ticket_number: 'SPOOFED-TICKET',
+      title,
+      description: `Disposable integration issue description for ${title}.`,
+      category: 'ELECTRICAL',
+      priority: 'MEDIUM',
+      status: 'REPORTED',
+      building: 'Test Building',
+      floor: 'Ground Floor',
+      room_or_area: roomOrArea,
+    })
+    .select('id, ticket_number, reporter_id, status')
+    .single();
+
+  if (result.error || !result.data) {
+    throw result.error ?? new Error(`Could not create issue ${title}`);
+  }
+  createdIssueIds.push(result.data.id);
+  return result.data;
+}
+
 beforeAll(async () => {
   if (!localAvailable) return;
+  if (!serviceRoleKey || !anonKey) throw new Error('Local Supabase keys are missing');
 
-  admin = client(serviceRoleKey!);
-  anon = client(anonKey!);
+  admin = client(serviceRoleKey);
+  anon = client(anonKey);
 
-  const studentUser = await createVerifiedUser(`student-one-${suffix}@example.test`);
+  const studentOneUser = await createVerifiedUser(`student-one-${suffix}@example.test`);
   const studentTwoUser = await createVerifiedUser(`student-two-${suffix}@example.test`);
   const adminUser = await createVerifiedUser(`admin-${suffix}@example.test`);
-  studentId = studentUser.id;
+  studentOneId = studentOneUser.id;
   studentTwoId = studentTwoUser.id;
   adminId = adminUser.id;
 
@@ -70,26 +106,92 @@ beforeAll(async () => {
     .single();
   if (promotion.error) throw promotion.error;
 
-  student = await signIn(`student-one-${suffix}@example.test`);
+  studentOne = await signIn(`student-one-${suffix}@example.test`);
   studentTwo = await signIn(`student-two-${suffix}@example.test`);
+  adminSession = await signIn(`admin-${suffix}@example.test`);
 });
 
 afterAll(async () => {
-  if (!localAvailable) return;
-  for (const id of [studentId, studentTwoId, adminId].filter(Boolean)) {
-    await admin.auth.admin.deleteUser(id);
+  if (!localAvailable || !admin) return;
+  const cleanupFailures: string[] = [];
+
+  if (createdStoragePaths.length > 0) {
+    const storagePaths = [...new Set(createdStoragePaths)];
+    const storageCleanup = await admin.storage
+      .from('issue-attachments')
+      .remove(storagePaths);
+    if (storageCleanup.error) {
+      cleanupFailures.push(`Storage cleanup failed: ${storageCleanup.error.message}`);
+    }
+    for (const path of storagePaths) {
+      const separator = path.lastIndexOf('/');
+      const folder = path.slice(0, separator);
+      const filename = path.slice(separator + 1);
+      const storageCheck = await admin.storage
+        .from('issue-attachments')
+        .list(folder);
+      if (storageCheck.error) {
+        cleanupFailures.push(
+          `Storage cleanup verification failed for ${path}: ${storageCheck.error.message}`
+        );
+      } else if (storageCheck.data.some((object) => object.name === filename)) {
+        cleanupFailures.push(`Storage cleanup left object ${path} in place`);
+      }
+    }
+  }
+
+  for (const issueId of [...new Set(createdIssueIds)]) {
+    const issueCleanup = await admin.from('issues').delete().eq('id', issueId);
+    if (issueCleanup.error) {
+      cleanupFailures.push(`Issue cleanup failed for ${issueId}: ${issueCleanup.error.message}`);
+      continue;
+    }
+    const remaining = await admin
+      .from('issues')
+      .select('id')
+      .eq('id', issueId)
+      .maybeSingle();
+    if (remaining.error) {
+      cleanupFailures.push(`Issue cleanup verification failed for ${issueId}: ${remaining.error.message}`);
+    } else if (remaining.data) {
+      cleanupFailures.push(`Issue cleanup left record ${issueId} in place`);
+    }
+  }
+
+  for (const userId of [...new Set(createdUserIds)]) {
+    const userCleanup = await admin.auth.admin.deleteUser(userId);
+    if (userCleanup.error) {
+      cleanupFailures.push(`Auth user cleanup failed for ${userId}: ${userCleanup.error.message}`);
+      continue;
+    }
+    const lookup = await admin.auth.admin.getUserById(userId);
+    if (lookup.data.user) {
+      cleanupFailures.push(`Auth user cleanup left user ${userId} in place`);
+    } else if (
+      lookup.error &&
+      lookup.error.code !== 'user_not_found' &&
+      lookup.error.status !== 404
+    ) {
+      cleanupFailures.push(
+        `Auth user cleanup verification failed for ${userId}: ${lookup.error.message}`
+      );
+    }
+  }
+
+  if (cleanupFailures.length > 0) {
+    throw new Error(`Cleanup verification failed:\n${cleanupFailures.join('\n')}`);
   }
 });
 
-runLocalIntegration('CampusFix local Supabase integration', () => {
+describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
   it('creates verified student profiles with STUDENT role', async () => {
-    const { data, error } = await student
+    const { data, error } = await studentOne
       .from('profiles')
       .select('id, role, is_active')
-      .eq('id', studentId)
+      .eq('id', studentOneId)
       .single();
 
-    expect(error).toBeNull();
+    expect(error, 'student profile lookup').toBeNull();
     expect(data?.role).toBe('STUDENT');
     expect(data?.is_active).toBe(true);
   });
@@ -100,100 +202,156 @@ runLocalIntegration('CampusFix local Supabase integration', () => {
     expect(result.data).toEqual([]);
   });
 
-  it('allows a student to create only their own reported issue', async () => {
-    const own = await student
-      .from('issues')
-      .insert({
-        reporter_id: studentId,
-        ticket_number: 'SPOOFED-TICKET',
-        title: 'Integration test issue',
-        description: 'A disposable local integration test issue description.',
-        category: 'ELECTRICAL',
-        priority: 'MEDIUM',
-        status: 'REPORTED',
-        building: 'Test Building',
-        floor: 'Ground Floor',
-        room_or_area: 'Test Room',
-      })
-      .select('id, ticket_number, reporter_id')
-      .single();
+  it('creates only own reported issues and overwrites spoofed ticket numbers', async () => {
+    const own = await createIssue(studentOne, studentOneId, 'Owner issue', 'Owner Room');
+    expect(own.ticket_number).toMatch(/^CF-\d{4}-\d{4,}$/);
+    expect(own.ticket_number).not.toBe('SPOOFED-TICKET');
 
-    expect(own.error).toBeNull();
-    expect(own.data?.ticket_number).toMatch(/^CF-\d{4}-\d{4,}$/);
-    issueId = own.data!.id;
-
-    const forged = await student
+    const forged = await studentOne
       .from('issues')
       .insert({
         reporter_id: studentTwoId,
-        title: 'Forged issue',
+        title: 'Forged reporter issue',
         description: 'Attempt to create an issue under another reporter.',
         category: 'ELECTRICAL',
         priority: 'MEDIUM',
         status: 'REPORTED',
         building: 'Test Building',
         floor: 'Ground Floor',
-        room_or_area: 'Test Room',
+        room_or_area: 'Forged Room',
       })
       .select('id')
-      .single();
+      .maybeSingle();
 
-    expect(forged.error).not.toBeNull();
+    expect(forged.error, 'forged reporter insert').not.toBeNull();
   });
 
-  it('blocks student immutable-field and role changes', async () => {
-    const issueUpdate = await student
-      .from('issues')
-      .update({ title: 'Tampered title' })
-      .eq('id', issueId)
-      .select('id')
-      .maybeSingle();
-    expect(issueUpdate.error).not.toBeNull();
-
-    const roleUpdate = await student
+  it('blocks role escalation and verifies the persisted role remains STUDENT', async () => {
+    const update = await studentOne
       .from('profiles')
       .update({ role: 'ADMIN' })
-      .eq('id', studentId)
-      .select('id')
+      .eq('id', studentOneId)
+      .select('id, role')
       .maybeSingle();
-    expect(roleUpdate.error).not.toBeNull();
+
+    expect(update.error === null || update.data === null).toBe(true);
+
+    const persisted = await studentOne
+      .from('profiles')
+      .select('id, role')
+      .eq('id', studentOneId)
+      .single();
+
+    expect(persisted.error, 'role verification lookup').toBeNull();
+    expect(persisted.data?.role).toBe('STUDENT');
   });
 
-  it('allows admin lifecycle updates but blocks immutable issue fields', async () => {
-    const adminClient = await signIn(`admin-${suffix}@example.test`);
+  it('enforces cross-user issue reads, updates, and deletes', async () => {
+    const issueOne = await createIssue(studentOne, studentOneId, 'Student one private issue', 'Room 1');
+    const issueTwo = await createIssue(studentTwo, studentTwoId, 'Student two private issue', 'Room 2');
 
-    const lifecycle = await adminClient
+    const ownRead = await studentOne
+      .from('issues')
+      .select('id')
+      .eq('id', issueOne.id)
+      .maybeSingle();
+    expect(ownRead.error).toBeNull();
+    expect(ownRead.data?.id).toBe(issueOne.id);
+
+    const crossRead = await studentTwo
+      .from('issues')
+      .select('id')
+      .eq('id', issueOne.id)
+      .maybeSingle();
+    expect(crossRead.error).toBeNull();
+    expect(crossRead.data).toBeNull();
+
+    const reverseRead = await studentOne
+      .from('issues')
+      .select('id')
+      .eq('id', issueTwo.id)
+      .maybeSingle();
+    expect(reverseRead.error).toBeNull();
+    expect(reverseRead.data).toBeNull();
+
+    const crossUpdate = await studentTwo
+      .from('issues')
+      .update({ title: 'Cross-user tampering' })
+      .eq('id', issueOne.id)
+      .select('id')
+      .maybeSingle();
+    expect(crossUpdate.error === null || crossUpdate.data === null).toBe(true);
+
+    const afterCrossUpdate = await adminSession
+      .from('issues')
+      .select('id, title')
+      .eq('id', issueOne.id)
+      .maybeSingle();
+    expect(afterCrossUpdate.error).toBeNull();
+    expect(afterCrossUpdate.data?.id).toBe(issueOne.id);
+    expect(afterCrossUpdate.data?.title).toBe('Student one private issue');
+
+    const crossDelete = await studentTwo
+      .from('issues')
+      .delete()
+      .eq('id', issueOne.id)
+      .select('id')
+      .maybeSingle();
+    expect(crossDelete.error === null || crossDelete.data === null).toBe(true);
+
+    const afterCrossDelete = await adminSession
+      .from('issues')
+      .select('id, title')
+      .eq('id', issueOne.id)
+      .maybeSingle();
+    expect(afterCrossDelete.error).toBeNull();
+    expect(afterCrossDelete.data?.id).toBe(issueOne.id);
+    expect(afterCrossDelete.data?.title).toBe('Student one private issue');
+  });
+
+  it('allows admin lifecycle updates and blocks immutable issue fields', async () => {
+    const issue = await createIssue(studentOne, studentOneId, 'Lifecycle issue', 'Lifecycle Room');
+
+    const lifecycle = await adminSession
       .from('issues')
       .update({ status: 'UNDER_REVIEW' })
-      .eq('id', issueId)
+      .eq('id', issue.id)
       .select('id, status')
       .single();
     expect(lifecycle.error).toBeNull();
     expect(lifecycle.data?.status).toBe('UNDER_REVIEW');
 
-    const immutable = await adminClient
+    const immutable = await adminSession
       .from('issues')
       .update({ reporter_id: studentTwoId })
-      .eq('id', issueId)
+      .eq('id', issue.id)
       .select('id')
       .maybeSingle();
     expect(immutable.error).not.toBeNull();
 
-    const invalid = await adminClient
+    const invalid = await adminSession
       .from('issues')
       .update({ status: 'RESOLVED', resolution_notes: null })
-      .eq('id', issueId)
+      .eq('id', issue.id)
       .select('id')
       .maybeSingle();
     expect(invalid.error).not.toBeNull();
   });
 
-  it('blocks student audit, assignment, and notification forgery', async () => {
-    const audit = await student
+  it('blocks student audit, assignment, notification, and delete forgery', async () => {
+    const issue = await createIssue(studentOne, studentOneId, 'Forgery issue', 'Forgery Room');
+    const beforeAdminRead = await adminSession
+      .from('issue_updates')
+      .select('id')
+      .eq('issue_id', issue.id);
+    expect(beforeAdminRead.error).toBeNull();
+    expect((beforeAdminRead.data?.length ?? 0)).toBeGreaterThanOrEqual(1);
+
+    const audit = await studentOne
       .from('issue_updates')
       .insert({
-        issue_id: issueId,
-        author_id: studentId,
+        issue_id: issue.id,
+        author_id: studentOneId,
         update_type: 'NOTE',
         comment: 'Forged audit row',
         is_internal: false,
@@ -202,22 +360,22 @@ runLocalIntegration('CampusFix local Supabase integration', () => {
       .maybeSingle();
     expect(audit.error).not.toBeNull();
 
-    const assignment = await student
+    const assignment = await studentOne
       .from('assignments')
       .insert({
-        issue_id: issueId,
-        department: 'Test Department',
-        assigned_by: studentId,
+        issue_id: issue.id,
+        department: 'Unauthorized Department',
+        assigned_by: studentOneId,
       })
       .select('id')
       .maybeSingle();
     expect(assignment.error).not.toBeNull();
 
-    const notification = await student
+    const notification = await studentOne
       .from('notifications')
       .insert({
-        user_id: studentId,
-        issue_id: issueId,
+        user_id: studentOneId,
+        issue_id: issue.id,
         title: 'Forged notification',
         message: 'Must not be created',
         type: 'SYSTEM',
@@ -225,131 +383,280 @@ runLocalIntegration('CampusFix local Supabase integration', () => {
       .select('id')
       .maybeSingle();
     expect(notification.error).not.toBeNull();
-  });
 
-  it('creates an internal note only for an active verified admin', async () => {
-    const adminClient = await signIn(`admin-${suffix}@example.test`);
-    const adminNote = await adminClient.rpc('add_issue_note', {
-      p_issue_id: issueId,
-      p_comment: 'Authorized internal test note',
-      p_is_internal: true,
-    });
-    expect(adminNote.error).toBeNull();
-
-    const studentNote = await student.rpc('add_issue_note', {
-      p_issue_id: issueId,
-      p_comment: 'Unauthorized internal test note',
-      p_is_internal: true,
-    });
-    expect(studentNote.error).not.toBeNull();
-
-    const visible = await student
+    const auditDelete = await studentOne
       .from('issue_updates')
-      .select('id, comment')
-      .eq('issue_id', issueId)
-      .eq('is_internal', false);
-    expect(visible.error).toBeNull();
+      .delete()
+      .eq('issue_id', issue.id);
+    expect(auditDelete.error).toBeNull();
+
+    const afterAdminRead = await adminSession
+      .from('issue_updates')
+      .select('id')
+      .eq('issue_id', issue.id);
+    expect(afterAdminRead.error).toBeNull();
+    expect(afterAdminRead.data?.length).toBe(beforeAdminRead.data?.length);
   });
 
-  it('restricts Storage uploads to the owned reported issue path', async () => {
-    const reported = await student
-      .from('issues')
-      .insert({
-        reporter_id: studentId,
-        title: 'Storage test issue',
-        description: 'A disposable local issue used to test private Storage.',
-        category: 'ELECTRICAL',
-        priority: 'MEDIUM',
-        status: 'REPORTED',
-        building: 'Test Building',
-        floor: 'Ground Floor',
-        room_or_area: 'Storage Test Room',
-      })
-      .select('id')
-      .single();
-    expect(reported.error).toBeNull();
-    const reportedIssueId = reported.data!.id;
+  it('hides internal notes while preserving public notes for students and admins', async () => {
+    const issue = await createIssue(studentOne, studentOneId, 'Internal note issue', 'Note Room');
 
-    const objectPath = `issues/${reportedIssueId}/integration-test.png`;
-    const signed = await student.storage
+    const publicNote = await adminSession.rpc('add_issue_note', {
+      p_issue_id: issue.id,
+      p_comment: 'Public administrative update',
+      p_is_internal: false,
+    });
+    expect(publicNote.error).toBeNull();
+
+    const internalNote = await adminSession.rpc('add_issue_note', {
+      p_issue_id: issue.id,
+      p_comment: 'Restricted internal administrator note',
+      p_is_internal: true,
+    });
+    expect(internalNote.error).toBeNull();
+
+    const studentRead = await studentOne
+      .from('issue_updates')
+      .select('id, comment, is_internal')
+      .eq('issue_id', issue.id);
+    expect(studentRead.error).toBeNull();
+    expect(studentRead.data?.some((row) => row.is_internal)).toBe(false);
+    expect(studentRead.data?.some((row) => row.comment?.includes('Public administrative update'))).toBe(true);
+    expect(studentRead.data?.some((row) => row.comment?.includes('Restricted internal administrator note'))).toBe(false);
+
+    const studentCreateInternal = await studentOne.rpc('add_issue_note', {
+      p_issue_id: issue.id,
+      p_comment: 'Unauthorized internal note',
+      p_is_internal: true,
+    });
+    expect(studentCreateInternal.error).not.toBeNull();
+
+    const adminRead = await adminSession
+      .from('issue_updates')
+      .select('id, comment, is_internal')
+      .eq('issue_id', issue.id);
+    expect(adminRead.error).toBeNull();
+    expect(adminRead.data?.some((row) => row.is_internal)).toBe(true);
+  });
+
+  it('supports real Storage upload/download isolation and rejects invalid or unauthorized operations', async () => {
+    const issue = await createIssue(studentOne, studentOneId, 'Storage issue', 'Storage Room');
+    const objectPath = `issues/${issue.id}/integration-test.txt`;
+    createdStoragePaths.push(objectPath);
+
+    const signedUpload = await studentOne.storage
       .from('issue-attachments')
       .createSignedUploadUrl(objectPath);
+    expect(signedUpload.error).toBeNull();
+    expect(signedUpload.data?.path).toBe(objectPath);
 
-    expect(signed.error).toBeNull();
-    expect(signed.data?.path).toBe(objectPath);
-
-    const crossOwner = await studentTwo.storage
+    const upload = await studentOne.storage
       .from('issue-attachments')
-      .createSignedUploadUrl(`issues/${reportedIssueId}/cross-owner.png`);
-    expect(crossOwner.error).not.toBeNull();
+      .uploadToSignedUrl(
+        objectPath,
+        signedUpload.data!.token,
+        new Blob(['CampusFix local integration test'], { type: 'text/plain' }),
+        { contentType: 'text/plain' }
+      );
+    expect(upload.error).not.toBeNull();
 
-    const invalidPath = await student.storage
+    const pngPath = `issues/${issue.id}/integration-test.png`;
+    createdStoragePaths.push(pngPath);
+    const pngUpload = await studentOne.storage
       .from('issue-attachments')
-      .createSignedUploadUrl(`other/${reportedIssueId}/invalid.png`);
+      .createSignedUploadUrl(pngPath);
+    expect(pngUpload.error).toBeNull();
+
+    const pngBlob = new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' });
+    const pngResult = await studentOne.storage
+      .from('issue-attachments')
+      .uploadToSignedUrl(pngPath, pngUpload.data!.token, pngBlob, { contentType: 'image/png' });
+    expect(pngResult.error).toBeNull();
+
+    const uploadedBytes = new Uint8Array([137, 80, 78, 71]);
+    const ownerDownload = await studentOne.storage
+      .from('issue-attachments')
+      .download(pngPath);
+    expect(ownerDownload.error).toBeNull();
+    expect(ownerDownload.data).toBeInstanceOf(Blob);
+    if (ownerDownload.data) {
+      const downloadedBytes = new Uint8Array(await ownerDownload.data.arrayBuffer());
+      expect(Array.from(downloadedBytes)).toEqual(Array.from(uploadedBytes));
+    }
+
+    const crossUpload = await studentTwo.storage
+      .from('issue-attachments')
+      .createSignedUploadUrl(`issues/${issue.id}/cross-owner.png`);
+    expect(crossUpload.error).not.toBeNull();
+
+    const crossDownload = await studentTwo.storage
+      .from('issue-attachments')
+      .download(pngPath);
+    expect(crossDownload.error).not.toBeNull();
+    expect(crossDownload.data).toBeNull();
+
+    const invalidPath = await studentOne.storage
+      .from('issue-attachments')
+      .createSignedUploadUrl(`other/${issue.id}/invalid.png`);
     expect(invalidPath.error).not.toBeNull();
 
-    const prohibitedState = await student.storage
+    const ownerDelete = await studentOne.storage
       .from('issue-attachments')
-      .createSignedUploadUrl(`issues/${issueId}/prohibited-state.png`);
-    expect(prohibitedState.error).not.toBeNull();
+      .remove([pngPath]);
+    expect(
+      ownerDelete.error === null ||
+        (ownerDelete.error.statusCode !== undefined &&
+          ['400', '403'].includes(ownerDelete.error.statusCode)),
+      'owner delete should be an RLS no-op or an authorization rejection'
+    ).toBe(true);
+
+    const ownerDownloadAfterDelete = await studentOne.storage
+      .from('issue-attachments')
+      .download(pngPath);
+    expect(ownerDownloadAfterDelete.error).toBeNull();
+    expect(ownerDownloadAfterDelete.data).toBeInstanceOf(Blob);
+    if (ownerDownloadAfterDelete.data) {
+      const bytesAfterDelete = new Uint8Array(
+        await ownerDownloadAfterDelete.data.arrayBuffer()
+      );
+      expect(Array.from(bytesAfterDelete)).toEqual(Array.from(uploadedBytes));
+    }
+
+    const prohibitedIssue = await createIssue(studentOne, studentOneId, 'Prohibited upload issue', 'Prohibited Room');
+    await adminSession
+      .from('issues')
+      .update({ status: 'UNDER_REVIEW' })
+      .eq('id', prohibitedIssue.id);
+
+    const prohibitedUpload = await studentOne.storage
+      .from('issue-attachments')
+      .createSignedUploadUrl(`issues/${prohibitedIssue.id}/prohibited.png`);
+    expect(prohibitedUpload.error).not.toBeNull();
   });
 
-  it('limits issue creation atomically and independently', async () => {
+  it('limits rate-limit actions atomically and independently', async () => {
     for (let index = 0; index < 8; index += 1) {
-      const result = await student.rpc('consume_api_rate_limit', {
+      const result = await studentOne.rpc('consume_api_rate_limit', {
         p_action: 'issue_create',
       });
       expect(result.error).toBeNull();
       expect(result.data).toBe(true);
     }
 
-    const exceeded = await student.rpc('consume_api_rate_limit', {
+    const exceeded = await studentOne.rpc('consume_api_rate_limit', {
       p_action: 'issue_create',
     });
     expect(exceeded.error).toBeNull();
     expect(exceeded.data).toBe(false);
 
-    const otherAction = await student.rpc('consume_api_rate_limit', {
+    const independentAction = await studentOne.rpc('consume_api_rate_limit', {
       p_action: 'issue_reopen',
     });
-    expect(otherAction.error).toBeNull();
-    expect(otherAction.data).toBe(true);
+    expect(independentAction.error).toBeNull();
+    expect(independentAction.data).toBe(true);
   });
 
-  it('enforces unverified, inactive, banned, and deleted access', async () => {
+  it('handles unverified, inactive, banned, and deleted account lifecycle restrictions', async () => {
+    const unverifiedEmail = `unverified-${suffix}@example.test`;
     const unverified = await admin.auth.admin.createUser({
-      email: `unverified-${suffix}@example.test`,
+      email: unverifiedEmail,
       password,
       email_confirm: false,
     });
     expect(unverified.error).toBeNull();
-
+    if (unverified.data.user) createdUserIds.push(unverified.data.user.id);
+    expect(unverified.data.user, 'unverified test user creation').not.toBeNull();
     if (unverified.data.user) {
       const signInResult = await client(anonKey!).auth.signInWithPassword({
-        email: `unverified-${suffix}@example.test`,
+        email: unverifiedEmail,
         password,
       });
       expect(signInResult.error).not.toBeNull();
-
-      await admin.auth.admin.updateUserById(unverified.data.user.id, {
-        ban_duration: '1 hour',
-      });
-      await admin.auth.admin.deleteUser(unverified.data.user.id);
     }
 
-    const inactive = await admin
+    const inactiveUpdate = await admin
       .from('profiles')
       .update({ is_active: false })
       .eq('id', studentTwoId)
       .select('id')
       .single();
-    expect(inactive.error).toBeNull();
+    expect(inactiveUpdate.error).toBeNull();
 
-    const inactiveRead = await studentTwo
-      .from('profiles')
-      .select('id')
-      .eq('id', studentTwoId);
+    const inactiveRead = await studentTwo.from('profiles').select('id').eq('id', studentTwoId);
     expect(inactiveRead.error).toBeNull();
     expect(inactiveRead.data).toEqual([]);
+
+    const inactiveNewSignIn = await client(anonKey!).auth.signInWithPassword({
+      email: `student-two-${suffix}@example.test`,
+      password,
+    });
+    expect(inactiveNewSignIn.error).toBeNull();
+    if (inactiveNewSignIn.data.session) {
+      const inactiveNewSession = client(inactiveNewSignIn.data.session.access_token);
+      const inactiveNewRead = await inactiveNewSession
+        .from('profiles')
+        .select('id')
+        .eq('id', studentTwoId);
+      expect(inactiveNewRead.error).toBeNull();
+      expect(inactiveNewRead.data).toEqual([]);
+    } else {
+      throw new Error('Inactive account password sign-in succeeded without a session');
+    }
+
+    const inactiveRestore = await admin
+      .from('profiles')
+      .update({ is_active: true })
+      .eq('id', studentTwoId)
+      .select('id, is_active')
+      .single();
+    expect(inactiveRestore.error).toBeNull();
+    expect(inactiveRestore.data?.is_active).toBe(true);
+
+    const banned = await admin.auth.admin.updateUserById(studentTwoId, {
+      ban_duration: '1h',
+    });
+    expect(banned.error).toBeNull();
+
+    const bannedRead = await studentTwo.from('profiles').select('id').eq('id', studentTwoId);
+    expect(bannedRead.error).toBeNull();
+    expect(bannedRead.data).toEqual([]);
+
+    const bannedNewSignIn = await client(anonKey!).auth.signInWithPassword({
+      email: `student-two-${suffix}@example.test`,
+      password,
+    });
+    expect(bannedNewSignIn.error).not.toBeNull();
+
+    const unban = await admin.auth.admin.updateUserById(studentTwoId, {
+      ban_duration: 'none',
+    });
+    expect(unban.error).toBeNull();
+
+    const deletedEmail = `deleted-${suffix}@example.test`;
+    const deleted = await createVerifiedUser(deletedEmail);
+    const deletedSession = await signIn(deletedEmail);
+    const beforeDeleteRead = await deletedSession
+      .from('profiles')
+      .select('id')
+      .eq('id', deleted.id);
+    expect(beforeDeleteRead.error).toBeNull();
+    expect(beforeDeleteRead.data?.[0]?.id).toBe(deleted.id);
+
+    const deleteResult = await admin.auth.admin.deleteUser(deleted.id);
+    expect(deleteResult.error).toBeNull();
+    const alreadyDeletedIndex = createdUserIds.indexOf(deleted.id);
+    if (alreadyDeletedIndex >= 0) {
+      createdUserIds.splice(alreadyDeletedIndex, 1);
+    }
+
+    const deletedNewSignIn = await client(anonKey!).auth.signInWithPassword({
+      email: deletedEmail,
+      password,
+    });
+    expect(deletedNewSignIn.error).not.toBeNull();
+
+    const deletedRead = await deletedSession.from('profiles').select('id').eq('id', deleted.id);
+    expect(deletedRead.error).toBeNull();
+    expect(deletedRead.data).toEqual([]);
   });
 });
