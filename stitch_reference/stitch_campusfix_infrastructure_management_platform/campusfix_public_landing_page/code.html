@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"tertiary-fixed-dim":"#b4c5ff","surface-container-high":"#dce9ff","primary-fixed-dim":"#bec6e0","on-tertiary":"#ffffff","surface-dim":"#cbdbf5","background":"#f8f9ff","outline-variant":"#c6c6cd","on-secondary-fixed":"#001f26","inverse-primary":"#bec6e0","error-container":"#ffdad6","surface-container-low":"#eff4ff","on-tertiary-container":"#497cff","secondary-container":"#57dffe","on-secondary-container":"#006172","primary-container":"#131b2e","outline":"#76777d","on-surface":"#0b1c30","surface-tint":"#565e74","on-error-container":"#93000a","on-tertiary-fixed-variant":"#003ea8","on-primary-fixed-variant":"#3f465c","inverse-surface":"#213145","surface-container-highest":"#d3e4fe","tertiary-fixed":"#dbe1ff","on-primary-fixed":"#131b2e","on-error":"#ffffff","on-secondary":"#ffffff","error":"#ba1a1a","on-tertiary-fixed":"#00174b","inverse-on-surface":"#eaf1ff","surface-variant":"#d3e4fe","surface":"#f8f9ff","on-secondary-fixed-variant":"#004e5c","primary":"#000000","surface-bright":"#f8f9ff","tertiary":"#000000","primary-fixed":"#dae2fd","on-primary":"#ffffff","on-primary-container":"#7c839b","on-surface-variant":"#45464d","secondary-fixed-dim":"#4cd7f6","on-background":"#0b1c30","secondary-fixed":"#acedff","tertiary-container":"#00174b","surface-container-lowest":"#ffffff","surface-container":"#e5eeff","secondary":"#00687a"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{"space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.5rem","margin":"2rem","space-md":"1rem","gutter-sm":"1rem","space-xs":"0.25rem","gutter":"1.5rem","margin-sm":"1rem"},fontFamily:{"headline-lg-mobile":["Inter"],"headline-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"label-md":["Inter"],"label-lg":["Inter"],"body-lg":["Inter"],"headline-sm":["Inter"],"body-md":["Inter"],"headline-lg":["Inter"],"display":["Inter"]},fontSize:{"headline-lg-mobile":["1.75rem",{lineHeight:"1.25",letterSpacing:"-0.02em",fontWeight:"700"}],"headline-md":["1.5rem",{lineHeight:"1.3",letterSpacing:"-0.02em",fontWeight:"600"}],"body-sm":["0.75rem",{lineHeight:"1.5",letterSpacing:"0em",fontWeight:"400"}],"label-sm":["0.6875rem",{lineHeight:"1.15",letterSpacing:"0.04em",fontWeight:"700"}],"label-md":["0.75rem",{lineHeight:"1.2",letterSpacing:"0.02em",fontWeight:"600"}],"label-lg":["0.875rem",{lineHeight:"1.2",letterSpacing:"0.01em",fontWeight:"600"}],"body-lg":["1rem",{lineHeight:"1.6",letterSpacing:"-0.005em",fontWeight:"400"}],"headline-sm":["1.125rem",{lineHeight:"1.35",letterSpacing:"-0.015em",fontWeight:"600"}],"body-md":["0.875rem",{lineHeight:"1.55",letterSpacing:"0em",fontWeight:"400"}],"headline-lg":["2.25rem",{lineHeight:"1.2",letterSpacing:"-0.025em",fontWeight:"700"}],"display":["3rem",{lineHeight:"1.15",letterSpacing:"-0.03em",fontWeight:"700"}]}}}}</script></head><body class="bg-background font-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-space-md"><div class="flex items-center gap-3 shrink-0"><img alt="CampusFix Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCX_-4GP13QHOSGKXSFXnZ_r9rr5QSV9bMKlQmLiHRdqcE0588T3NWcIClmPpTpLMsG28nr26E3tkagkqcbic1AollIW4xT59-7thhntfUdMHw75usNkrKwHxSuFL5aEyMRlEPfW_D5a_LOBMDyGsg36Ew_tNU1MP9ogiaQIhguQeefKEwES5xs-lb1_uVRdJg9O7YFpyOu5ywqCTFOkg2_O51C1xeazeN3sTetT-I"/><a class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold" data-path="landing" href="#">CampusFix</a><span class="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase tracking-wider">Edu Operations</span></div><nav class="hidden lg:flex items-center gap-space-lg" data-active-classes="text-on-surface font-semibold"><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="solutions" href="#">Solutions</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="how-it-works" href="#">How It Works</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="features" href="#">Features</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="live-campus-pulse" href="#">Live Campus Pulse</a><a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="for-institutions" href="#">For Institutions</a></nav><div class="flex items-center gap-space-md shrink-0"><a class="hidden sm:inline-flex items-center justify-center h-10 px-4 rounded-lg font-label-lg text-label-lg text-on-surface hover:bg-surface-container-high transition-colors duration-150" data-path="login" href="#">Log In</a><a class="inline-flex items-center justify-center h-10 px-5 rounded-lg bg-gradient-to-r from-secondary to-primary-container text-on-primary font-label-lg text-label-lg font-semibold shadow-sm hover:opacity-95 transition-opacity duration-150" data-path="report-an-issue" href="#">Report an Issue</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-background"><div class="flex flex-col w-full">
+<!-- Hero Section -->
+<section class="relative w-full overflow-hidden bg-surface py-16 lg:py-24">
+<!-- Subtle Background Glows -->
+<div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[360px] bg-secondary-fixed/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="absolute -top-12 right-12 w-[340px] h-[340px] bg-surface-container-high/60 rounded-full blur-2xl pointer-events-none -z-10"></div>
+<div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col items-center text-center">
+<!-- Institutional Operational Pill -->
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface shadow-sm mb-6 animate-pulse">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Autonomous Facilities Triage v4.2</span>
+<span class="text-outline text-xs">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">99.4% Uptime Guaranteed</span>
+</div>
+<!-- Main Catchphrase -->
+<h1 class="font-display text-display text-on-surface tracking-tight max-w-4xl text-balance">
+        A Better Campus Starts With Every Issue Fixed.
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-6 text-balance">
+        Empower your university community to report, track, and resolve facility issues in real-time with AI-assisted triage, transparent SLAs, and verified resolutions.
+      </p>
+<!-- CTA Cluster -->
+<div class="flex flex-col sm:flex-row items-center gap-4 mt-8 w-full sm:w-auto">
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-neutral-800 transition-all duration-150" data-path="report-an-issue" href="#">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+          Report an Issue Now
+        </a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-lg text-label-lg shadow-sm hover:bg-surface-container-low transition-all duration-150 group" href="#interactive-demo">
+<span class="material-symbols-outlined text-[20px] text-secondary group-hover:scale-110 transition-transform duration-150">play_circle</span>
+          Explore Platform Demo
+          <span class="ml-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-xs font-semibold">Live Sandbox</span>
+</a>
+</div>
+<!-- Micro Trust Badges -->
+<div class="flex flex-wrap items-center justify-center gap-6 mt-10 text-on-surface-variant font-label-md text-label-md">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified</span>
+          Zero Student App Install Required
+        </div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">security</span>
+          Role-Based Work Order Routing
+        </div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[18px]">timer</span>
+          Sub-15m Rapid First Response
+        </div>
+</div>
+<!-- Hero Dispatch Console Mockup -->
+<div class="w-full max-w-5xl mt-14 bg-surface-container-lowest rounded-xl shadow-xl overflow-hidden text-left" id="interactive-demo">
+<!-- Mockup Top Window Chrome -->
+<div class="bg-surface-container px-5 py-3.5 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+<span class="ml-3 font-label-sm text-label-sm text-on-surface-variant font-mono">CAMPUS_OPS_LIVE_TELEMETRY // CONSOLE v4.81</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
+              Live Synced: 2,410 Zones
+            </span>
+</div>
+</div>
+<!-- Metric Ribbons Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 bg-surface-container-low p-4 gap-3">
+<div class="bg-surface-container-lowest p-4 rounded-lg shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Median Dispatch Time</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface mt-0.5">14m 12s</h3>
+<p class="font-body-sm text-body-sm text-secondary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">trending_down</span> 4.2m faster than baseline
+              </p>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">speed</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Student Resolution CSAT</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface mt-0.5">98.4%</h3>
+<p class="font-body-sm text-body-sm text-emerald-600 flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">thumb_up</span> +14% after photo verification
+              </p>
+</div>
+<div class="w-12 h-12 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[24px]">sentiment_very_satisfied</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-lg shadow-sm flex items-center justify-between">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">AI Auto-Triage Accuracy</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface mt-0.5">99.2%</h3>
+<p class="font-body-sm text-body-sm text-on-secondary-container flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[16px]">neurology</span> 4,812 tickets audited
+              </p>
+</div>
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[24px]">auto_fix_high</span>
+</div>
+</div>
+</div>
+<!-- Live Triage Work Order Inspection Preview -->
+<div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 bg-surface-container-lowest">
+<!-- Left: Real Photo & AI Overlay -->
+<div class="lg:col-span-7 flex flex-col gap-4">
+<div class="relative rounded-xl overflow-hidden shadow-sm group">
+<img class="w-full h-64 object-cover" data-alt="High quality photography of a campus lecture hall commercial HVAC ventilation unit mounted on ceiling with an amber status inspection diagnostic light visible, crisp academic architecture, cool modern collegiate daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYvA5q4IwfwTwCQLZOa1LyapWx-QtJeMY_59waaCdHRKPqhZ5pktzH3VHuosfeMayx8CVfBIUbccLiMOOTHn41IVLQ88Df0cewFvLVVX1s53XyeYXCEdaQ0DHPjMlkeB-p-NvzCw3QIxYW72Wbw6B4mHG0TTrX8tJFdQbvm3IKQc2HXfMlw8nuYnW0oqSrQlwipk7UJuZDVeSVIfIMOXQCmXrAsS4WyjyMLMka3a8"/>
+<!-- Floating AI Vision Overlay -->
+<div class="absolute inset-0 bg-primary-container/40 p-4 flex flex-col justify-between backdrop-blur-[1px]">
+<div class="flex items-center justify-between">
+<span class="px-2.5 py-1 rounded bg-primary text-on-primary font-mono text-xs uppercase tracking-wide flex items-center gap-1.5 shadow">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+                    AI Bounding Box #HVAC-092
+                  </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-on-surface font-label-sm text-label-sm font-semibold">99.2% Match Confidence</span>
+</div>
+<div class="bg-surface-container-lowest/95 backdrop-blur p-3.5 rounded-lg shadow-md max-w-sm">
+<div class="flex items-center gap-2 text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+                    Identified: Broken Blower Belt Vibration
+                  </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Recommended Dispatch: Level 2 Mechanical Specialist with Replacement Part #B-48.</p>
+</div>
+</div>
+</div>
+<!-- Resolution Pathway Mini Stepper -->
+<div class="flex items-center justify-between p-3.5 bg-surface-container-low rounded-lg">
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm">✓</span>
+<span class="font-label-md text-label-md text-on-surface">Reported</span>
+</div>
+<span class="w-8 h-0.5 bg-secondary"></span>
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center font-label-sm text-label-sm">✓</span>
+<span class="font-label-md text-label-md text-on-surface">AI Triaged</span>
+</div>
+<span class="w-8 h-0.5 bg-secondary"></span>
+<div class="flex items-center gap-2">
+<span class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-label-sm text-label-sm font-bold">3</span>
+<span class="font-label-md text-label-md text-secondary font-bold">Tech Dispatched</span>
+</div>
+<span class="w-8 h-0.5 bg-surface-container-highest"></span>
+<div class="flex items-center gap-2 opacity-50">
+<span class="w-6 h-6 rounded-full bg-surface-container-highest text-on-surface flex items-center justify-center font-label-sm text-label-sm">4</span>
+<span class="font-label-md text-label-md text-on-surface">Sign-off</span>
+</div>
+</div>
+</div>
+<!-- Right: Telemetry & Dispatch Target Details -->
+<div class="lg:col-span-5 flex flex-col justify-between gap-4">
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="font-mono text-xs text-on-surface-variant font-bold">#ISSUE-2025-4819</span>
+<span class="px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm uppercase tracking-wider font-bold">High Priority SLA</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Ceiling Vent Rattle &amp; Air Flow Stoppage</h4>
+<div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-body-sm mt-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+                  Turing Science Hall • Floor 2 • Room 204
+                </div>
+</div>
+<div class="p-3.5 bg-surface-container-low rounded-lg space-y-2">
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface-variant font-medium">Assigned Lead:</span>
+<span class="text-on-surface font-semibold flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Marcus Chen (On-site in 4m)
+                  </span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface-variant font-medium">Contracted SLA Target:</span>
+<span class="text-on-surface font-semibold">Under 45 minutes</span>
+</div>
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface-variant font-medium">Current Time Elapsed:</span>
+<span class="font-mono text-secondary font-bold">11m 40s</span>
+</div>
+</div>
+<!-- Duplicate Filter Trigger Indicator -->
+<div class="p-3 bg-surface-container rounded-lg flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[20px]">merge</span>
+<p class="font-body-sm text-body-sm text-on-surface">
+<strong class="font-semibold">3 Duplicate student reports</strong> unified into this single operational ticket.
+                </p>
+</div>
+</div>
+<div class="flex items-center gap-2 pt-2">
+<button class="w-full py-2.5 px-3 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container-highest transition-colors">
+                Ping Field Radio
+              </button>
+<button class="w-full py-2.5 px-3 rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-neutral-800 transition-colors">
+                View Full Audit Log
+              </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Real-Time Campus Pulse Ticker -->
+<section class="w-full bg-surface-container py-3 overflow-hidden shadow-inner">
+<div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center gap-4">
+<div class="flex items-center gap-2 shrink-0">
+<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">Campus Pulse Feed</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-lowest text-secondary text-xs font-semibold">Live</span>
+</div>
+<!-- Scrolling Ticker Container -->
+<div class="w-full overflow-x-auto whitespace-nowrap py-1 flex items-center gap-6 text-on-surface-variant font-body-sm text-body-sm no-scrollbar">
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm shrink-0">
+<span class="material-symbols-outlined text-emerald-600 text-[16px]">check_circle</span>
+<span class="text-on-surface font-medium">Hydraulic door closer repaired</span>
+<span class="text-xs text-on-surface-variant">Science Hall 204</span>
+<span class="text-xs font-mono text-secondary">• 42 mins ago</span>
+</div>
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm shrink-0">
+<span class="material-symbols-outlined text-emerald-600 text-[16px]">check_circle</span>
+<span class="text-on-surface font-medium">Wi-Fi AP restored</span>
+<span class="text-xs text-on-surface-variant">Turing Central Library 3F</span>
+<span class="text-xs font-mono text-secondary">• 18 mins ago</span>
+</div>
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm shrink-0">
+<span class="material-symbols-outlined text-emerald-600 text-[16px]">check_circle</span>
+<span class="text-on-surface font-medium">Elevator #2 sensor recalibrated</span>
+<span class="text-xs text-on-surface-variant">Palo Alto Residence Hall</span>
+<span class="text-xs font-mono text-secondary">• 6 mins ago</span>
+</div>
+<div class="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1.5 rounded-full shadow-sm shrink-0">
+<span class="material-symbols-outlined text-emerald-600 text-[16px]">check_circle</span>
+<span class="text-on-surface font-medium">Leaking emergency eyewash isolated</span>
+<span class="text-xs text-on-surface-variant">Bio-Chem Wing Lab 4</span>
+<span class="text-xs font-mono text-secondary">• Just now</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 4-Step Interactive Workflow Section -->
+<section class="w-full bg-surface-container-low py-20 lg:py-28">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col items-center text-center max-w-3xl mx-auto mb-16">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Streamlined Lifecycle</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-2">
+          From Broken to Built-Back-Better in 4 Simple Stages
+        </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4">
+          Replace archaic email threads, lost paper work orders, and frustrated student forum posts with an automated, trackable digital dispatch pipe.
+        </p>
+</div>
+<!-- 4 Stages Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between relative group hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="w-10 h-10 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center font-bold font-mono">01</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">camera_enhance</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Instant Smart Report</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Students and faculty snap a photo without downloading any app. Automatic EXIF and campus beacon data geotags the exact hall, floor, and room.
+            </p>
+</div>
+<div class="mt-6 pt-4 bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> QR stickers in 10,000+ rooms
+            </span>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between relative group hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="w-10 h-10 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center font-bold font-mono">02</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">psychology</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">AI-Powered Triage</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Computer vision categorizes hazards (HVAC, Electrical, Plumbing, Structural) instantly, attaches required parts catalogues, and assigns dynamic SLA timers.
+            </p>
+</div>
+<div class="mt-6 pt-4 bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">merge_type</span> Auto-merges duplicates
+            </span>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between relative group hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="w-10 h-10 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center font-bold font-mono">03</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">engineering</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Direct Field Dispatch</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Digital work orders ping nearest available certified trade technicians with safety specs, gate codes, and mechanical inventory availability.
+            </p>
+</div>
+<div class="mt-6 pt-4 bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">sensors</span> Real-time staff proximity
+            </span>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between relative group hover:shadow-md transition-shadow">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="w-10 h-10 rounded-lg bg-surface-container-highest text-on-surface flex items-center justify-center font-bold font-mono">04</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[24px]">task_alt</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Real-time Transparency</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Subscribers receive real-time SMS &amp; web notifications with photographic completion evidence, accompanied by single-tap verification or issue reopening.
+            </p>
+</div>
+<div class="mt-6 pt-4 bg-surface-container-low rounded-lg p-3">
+<span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">photo_camera</span> Mandatory photo proof
+            </span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Core Features Bento Grid -->
+<section class="w-full bg-surface py-20 lg:py-28">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-6">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Engineered for Scale</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-2 max-w-xl">
+            High-Performance Capabilities Built for Modern Campuses
+          </h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+          Robust institutional architecture compliant with educational privacy standards, campus mapping nodes, and enterprise ERP integrations.
+        </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Feature 1: AI Classification -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col justify-between lg:col-span-2">
+<div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[28px]">psychology</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">AI Predictive Hazard Classification</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-3 max-w-xl">
+              Trained on over 250,000 university maintenance images. Distinguishes emergency hazards like exposed high-voltage wiring or burst water lines from routine cosmetic repairs within milliseconds.
+            </p>
+</div>
+<div class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
+<div class="p-3 bg-surface-container-low rounded-lg">
+<span class="font-mono text-xs text-secondary font-bold">CATEGORY ACCURACY</span>
+<p class="font-headline-sm text-headline-sm text-on-surface mt-1">99.4%</p>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg">
+<span class="font-mono text-xs text-secondary font-bold">TRIAGE SPEED</span>
+<p class="font-headline-sm text-headline-sm text-on-surface mt-1">&lt; 120ms</p>
+</div>
+<div class="p-3 bg-surface-container-low rounded-lg col-span-2 sm:col-span-1">
+<span class="font-mono text-xs text-secondary font-bold">CATALOG MATCH</span>
+<p class="font-headline-sm text-headline-sm text-on-surface mt-1">12,000+ Parts</p>
+</div>
+</div>
+</div>
+<!-- Feature 2: Campus Map & Precision Geotag -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[28px]">map</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Precision Campus GIS &amp; CAD Stacks</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+              Ingests complex architectural floorplans, Revit models, and campus geo-fences. Technicians see isometric indoor positioning directly on mobile tablets.
+            </p>
+</div>
+<!-- Micro Location Visualizer -->
+<div class="mt-6 w-full h-36 rounded-lg bg-surface-container-high flex flex-col items-center justify-center p-3 relative overflow-hidden" data-location="Stanford University, Stanford, CA" style="">
+<div class="absolute inset-0 bg-primary-container/20"></div>
+<div class="z-10 bg-surface-container-lowest/90 px-3 py-1.5 rounded-full shadow flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">pin_drop</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Zone 04: Engineering Quad</span>
+</div>
+</div>
+</div>
+<!-- Feature 3: Automated Duplicate Report Merging -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col justify-between">
+<div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[28px]">join_inner</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Smart Report De-duplication</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">
+              When a water cooler overflows in a bustling cafeteria, CampusFix clusters 50 simultaneous student scans into one consolidated master ticket, keeping dispatch queues pristine.
+            </p>
+</div>
+<div class="mt-6 p-4 bg-surface-container-low rounded-lg flex items-center justify-between">
+<div class="text-on-surface font-label-md text-label-md font-semibold">Queue Clutter Reduction</div>
+<span class="font-mono font-bold text-secondary text-headline-sm">-84%</span>
+</div>
+</div>
+<!-- Feature 4: SLA Telemetry & Benchmarking -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-sm flex flex-col justify-between lg:col-span-2">
+<div>
+<div class="w-12 h-12 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-[28px]">query_stats</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Enterprise SLA Benchmarks &amp; Capital Planning</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-3 max-w-xl">
+              Anticipate equipment end-of-life before failure strikes. Automated lifecycle analytics compile recurring repair frequencies across heating elements, plumbing joints, and lighting fixtures to optimize annual capital budget allocations.
+            </p>
+</div>
+<!-- Inline Telemetry SVG Bar Chart -->
+<div class="mt-6 p-5 bg-surface-container-low rounded-xl">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-md text-label-md font-bold text-on-surface">Facilities Resolution Velocity By Building Cluster</span>
+<span class="font-mono text-xs text-secondary">Target: &lt; 2.5 hrs</span>
+</div>
+<div class="flex items-end justify-between gap-3 h-28 pt-4 px-2">
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<div class="w-full bg-secondary rounded-t" style="height: 85%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">North Quad</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<div class="w-full bg-secondary-fixed-dim rounded-t" style="height: 60%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">STEM Lab</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<div class="w-full bg-secondary rounded-t" style="height: 95%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dorms West</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<div class="w-full bg-secondary-fixed-dim rounded-t" style="height: 45%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Athletics</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+<div class="w-full bg-secondary rounded-t" style="height: 70%;"></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Fine Arts</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- University Impact & Testimonials -->
+<section class="w-full bg-surface-container py-20 lg:py-28">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<!-- High Impact Metric Counters -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center mb-20">
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+<p class="font-display text-display text-on-surface font-extrabold tracking-tight">68%</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-2 uppercase tracking-wide">Faster Mean Resolution</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+<p class="font-display text-display text-secondary font-extrabold tracking-tight">45k+</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-2 uppercase tracking-wide">Campus Hazards Resolved</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+<p class="font-display text-display text-on-surface font-extrabold tracking-tight">92%</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-2 uppercase tracking-wide">Student CSAT Participation</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+<p class="font-display text-display text-secondary font-extrabold tracking-tight">38</p>
+<p class="font-label-md text-label-md text-on-surface-variant mt-2 uppercase tracking-wide">Major Campuses Live</p>
+</div>
+</div>
+<!-- Testimonial Mosaic -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- Quote 1: Facilities Executive -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="space-y-4">
+<div class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface italic">
+              “CampusFix modernized our entire 400-acre infrastructure in under three weeks. Instead of dealing with angry calls during finals week, our team dispatched repairs proactively. Our average ticket cycle dropped from 3 days to under 4 hours.”
+            </p>
+</div>
+<div class="flex items-center gap-4 mt-8 pt-6 bg-surface-container-low p-4 rounded-lg">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Portrait photo of a distinguished university facilities director in high visibility safety vest over professional attire with university campus buildings in the background, confident, warm professional lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC8n6s6KpXTvU4EE9YDdnOVVfpp0LxlT99P8t5FWU4HhYxNxfFpLYnuxbb9Wulz-xoiSsIPS503uwpKsSxD4YKSQsxkXmPFYm-_gXzUOFvX7cTno-7d6hxBbF-dF9Eu0CZ98EBMHwmtzY7FDy5A-sFgxw2aAoM9-BzlDV4jXhOUfbiFlYBvQIVZWUunN2Y5ApHWt3jOyzkeDF8aJEMcF36UtAz-WzVZuvPCxQB2JLE"/>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Dr. Ronald Vance</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Associate VP of Physical Plant, Mid-Atlantic State University</p>
+</div>
+</div>
+</div>
+<!-- Quote 2: Student Government -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="space-y-4">
+<div class="flex items-center gap-1 text-secondary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<p class="font-body-lg text-body-lg text-on-surface italic">
+              “Students used to complain constantly on Reddit about broken water fountains and freezing library rooms. With CampusFix, someone snaps a QR code and it’s actually fixed before their next lecture. The photo verification gives everyone immediate closure.”
+            </p>
+</div>
+<div class="flex items-center gap-4 mt-8 pt-6 bg-surface-container-low p-4 rounded-lg">
+<img class="w-12 h-12 rounded-full object-cover" data-alt="Portrait photography of a collegiate student council president holding books in an open air university courtyard, bright collegiate backdrop, natural outdoor lighting, smiling confident expression" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-txelxAx2VsrGQTAhwptSpRAtQnX6XFuiIuQ6H3ZOGxirquAcL8Q2cYbkpI1KOM1diDdb49neQeYnqNIjGfv1CwvXtxlOQWphMy987XiTWn1cyMDsqVL-cgqaemoyt_btKeQmC3GaXoNasMgtsKIqxf4hc_lLdtgb1izv19FmucBXA0bVvsaCKjRGl5vUJuzUWPxIfG5AhOcOIbjVpNGoTuxSl3gCVnGdqdHt2XQ"/>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Maya Lin</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Undergraduate Student Body President, Pacific Tech</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- FAQ Section Preview -->
+<section class="w-full bg-surface-container-low py-20">
+<div class="max-w-4xl mx-auto px-6 lg:px-12">
+<div class="text-center mb-12">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-bold">Frequently Asked Questions</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-2">Institutional Implementation Details</h2>
+</div>
+<div class="space-y-4">
+<!-- FAQ 1 -->
+<details class="group bg-surface-container-lowest rounded-xl p-5 shadow-sm [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="flex items-center justify-between font-headline-sm text-headline-sm text-on-surface">
+<span>Do students need to install a mobile application?</span>
+<span class="material-symbols-outlined transition duration-200 group-open:-rotate-180 text-secondary">expand_more</span>
+</summary>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4 leading-relaxed">
+            No native application install is required. CampusFix runs entirely on ultra-light Progressive Web App architecture. Students simply scan a physical room QR code or click an authenticated campus SSO link to report with their device camera in seconds.
+          </p>
+</details>
+<!-- FAQ 2 -->
+<details class="group bg-surface-container-lowest rounded-xl p-5 shadow-sm [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="flex items-center justify-between font-headline-sm text-headline-sm text-on-surface">
+<span>Can it integrate with our existing ERP or ticketing software (like TMA or ServiceNow)?</span>
+<span class="material-symbols-outlined transition duration-200 group-open:-rotate-180 text-secondary">expand_more</span>
+</summary>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4 leading-relaxed">
+            Yes. CampusFix includes native bi-directional REST APIs and pre-built webhooks for major higher-ed CMMS and enterprise suites including ServiceNow, TMA Systems, Asset Essentials, and Ellucian Banner.
+          </p>
+</details>
+<!-- FAQ 3 -->
+<details class="group bg-surface-container-lowest rounded-xl p-5 shadow-sm [&amp;_summary::-webkit-details-marker]:none cursor-pointer">
+<summary class="flex items-center justify-between font-headline-sm text-headline-sm text-on-surface">
+<span>How does the AI prevent spam and duplicate reports?</span>
+<span class="material-symbols-outlined transition duration-200 group-open:-rotate-180 text-secondary">expand_more</span>
+</summary>
+<p class="font-body-md text-body-md text-on-surface-variant mt-4 leading-relaxed">
+            Our multi-modal engine analyzes spatial location tags and image feature similarity. If ten individuals photograph the same broken water line within an hour, CampusFix attaches each submission as a verification subscriber under a single primary ticket.
+          </p>
+</details>
+</div>
+</div>
+</section>
+<!-- Final Call to Action Conversion Banner -->
+<section class="w-full bg-surface py-16 lg:py-24">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+<div class="relative bg-primary-container text-on-primary rounded-xl p-8 lg:p-16 shadow-xl overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-8">
+<!-- Ambient Background Glow -->
+<div class="absolute -right-24 -bottom-24 w-96 h-96 bg-secondary/30 rounded-full blur-3xl pointer-events-none"></div>
+<div class="max-w-2xl relative z-10">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container/20 text-secondary-fixed mb-4">
+<span class="material-symbols-outlined text-[16px]">domain_verification</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Fast-Track Pilot Deployment</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-white font-bold tracking-tight">
+            Ready to Transform Your Campus Facilities Operations?
+          </h2>
+<p class="font-body-lg text-body-lg text-primary-fixed-dim mt-4">
+            Join forward-thinking universities maintaining safer, cleaner, and faster responsive campuses today.
+          </p>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-4 w-full lg:w-auto relative z-10">
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-lg bg-secondary text-white font-label-lg text-label-lg font-bold shadow hover:bg-opacity-90 transition-all duration-150" data-path="report-an-issue" href="#">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+            Report an Issue
+          </a>
+<a class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-4 rounded-lg bg-surface-container-highest/20 text-white font-label-lg text-label-lg hover:bg-surface-container-highest/30 transition-all duration-150" data-path="for-institutions" href="#">
+            Book Institutional Pilot
+          </a>
+</div>
+</div>
+</div>
+</section>
+</div></main><footer class="w-full bg-surface-container-low"><div class="max-w-7xl mx-auto px-6 lg:px-12 pt-16 pb-12"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-xl pb-12"><div class="lg:col-span-2 flex flex-col gap-space-md"><div class="flex items-center gap-3"><img alt="CampusFix Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCX_-4GP13QHOSGKXSFXnZ_r9rr5QSV9bMKlQmLiHRdqcE0588T3NWcIClmPpTpLMsG28nr26E3tkagkqcbic1AollIW4xT59-7thhntfUdMHw75usNkrKwHxSuFL5aEyMRlEPfW_D5a_LOBMDyGsg36Ew_tNU1MP9ogiaQIhguQeefKEwES5xs-lb1_uVRdJg9O7YFpyOu5ywqCTFOkg2_O51C1xeazeN3sTetT-I"/><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold">CampusFix</span></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">High-precision facilities dispatch and telemetry platform engineered for modern campus operations, rapid hazard mitigation, and student trust.</p><div class="flex items-center gap-3 pt-2"><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-highest text-on-surface"><span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span><span class="font-label-sm text-label-sm uppercase tracking-wider">FERPA Compliant</span></div><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-highest text-on-surface"><span class="material-symbols-outlined text-[16px] text-secondary">lock</span><span class="font-label-sm text-label-sm uppercase tracking-wider">SOC2 Type II</span></div></div></div><div class="flex flex-col gap-space-sm"><span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">Platform</span><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="solutions" href="#">Dispatch Operations</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="live-campus-pulse" href="#">Live Telemetry Pulse</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="features" href="#">Preventative Audits</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="how-it-works" href="#">SLA Routing Engine</a></div><div class="flex flex-col gap-space-sm"><span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">Campus Directory</span><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="campus-directory" href="#">Building Zones</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="campus-directory" href="#">Residence Halls</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="campus-directory" href="#">Lab Infrastructure</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="for-institutions" href="#">Facilities Command</a></div><div class="flex flex-col gap-space-sm"><span class="font-label-sm text-label-sm text-on-surface uppercase tracking-wider">Operations</span><a class="inline-flex items-center gap-2 font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="status" href="#"><span class="w-2 h-2 rounded-full bg-secondary"></span>System Operational</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="security" href="#">Security Architecture</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="privacy" href="#">Student Data Privacy</a><a class="font-body-md text-body-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-path="terms" href="#">Terms of Service</a></div></div><div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm"><p>© 2025 CampusFix Institutional Technologies Inc. All rights reserved.</p><div class="flex items-center gap-space-md"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">National Higher-Ed Network</span></div></div></div></footer></body></html>

@@ -76,12 +76,12 @@ CampusFix introduces a centralized system where every reported problem becomes a
 <tr>
 <td width="50%">
 
-### 👷 Staff Portal
-- View assigned tasks
+### 🧑‍💼 Administrative Operations
+- Review assigned work
 - Update issue status
 - Add resolution notes
 - Upload completion evidence
-- Track maintenance history
+- Track resolution history
 
 </td>
 <td width="50%">
@@ -107,7 +107,7 @@ flowchart TD
     B --> C["🤖 AI Classification"]
     C --> D["🔍 Duplicate Detection"]
     D --> E["🛠️ Admin Review"]
-    E --> F["👷 Staff Assignment"]
+    E --> F["🧑‍💼 Administrative Assignment"]
     F --> G["⚙️ Work In Progress"]
     G --> H["✅ Issue Resolved"]
     H --> I["📊 Dashboard Updated"]
@@ -123,11 +123,11 @@ flowchart TD
 |---|---|
 | Frontend | Next.js + TypeScript |
 | Styling | Tailwind CSS + shadcn/ui |
-| Backend | Node.js + Express |
-| Database | PostgreSQL |
-| ORM | Prisma |
+| Backend | Next.js server components and route handlers |
+| Database | Supabase PostgreSQL |
+| Auth | Supabase Auth |
 | AI | Google Gemini API |
-| Image Storage | Cloudinary |
+| Private Image Storage | Supabase Storage |
 | Testing | Vitest |
 | Deployment | Vercel + Render |
 
@@ -139,24 +139,15 @@ flowchart TD
 
 ```text
 CampusFix/
-│
-├── frontend/
+├── src/
 │   ├── app/
 │   ├── components/
-│   ├── hooks/
-│   ├── lib/
-│   └── public/
-│
-├── backend/
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── routes/
-│   │   ├── middleware/
-│   │   ├── services/
-│   │   └── utils/
-│   ├── prisma/
-│   └── tests/
-│
+│   └── lib/
+├── supabase/
+│   ├── migrations/
+│   └── diagnostics/
+├── scripts/
+├── tests/
 ├── docs/
 ├── .gitignore
 └── README.md
@@ -178,59 +169,29 @@ CampusFix/
 ```bash
 git clone YOUR_REPOSITORY_URL
 cd CampusFix
-```
-
-### 2. Install Dependencies
-
-```bash
-cd frontend
-npm install
-
-cd ../backend
 npm install
 ```
 
-### 3. Configure Environment Variables
+### 2. Configure Environment Variables
 
-Create a `.env` file inside the backend directory.
+Copy `.env.example` to `.env.local` and provide project-specific values.
 
-```env
-PORT=5000
-DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/campusfix"
+Never commit `.env.local` or expose `SUPABASE_SERVICE_ROLE_KEY` through `NEXT_PUBLIC_*`.
 
-GEMINI_API_KEY=your_gemini_api_key
+### 3. Initialize Database
 
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-JWT_SECRET=your_secure_secret
-```
-
-Never commit actual credentials or API keys.
-
-### 4. Initialize Database
-
-From the backend directory:
+Apply migrations through the approved Supabase migration workflow. The recovery migration
+is for an already-partially-initialized database and must be tested in isolation first.
 
 ```bash
-npx prisma generate
-npx prisma migrate dev
+psql "$DATABASE_URL" -f supabase/diagnostics/verify_campusfix_recovery.sql
 ```
 
-### 5. Run the Application
+Only use this verification command in an isolated database or after explicit review.
 
-Terminal 1 – Backend:
-
-```bash
-cd backend
-npm run dev
-```
-
-Terminal 2 – Frontend:
+### 4. Run the Application
 
 ```bash
-cd frontend
 npm run dev
 ```
 
