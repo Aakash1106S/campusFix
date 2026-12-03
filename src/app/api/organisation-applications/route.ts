@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 
 const schema = z.object({
   name: z.string().trim().min(2).max(200),
-  slug: z.string().trim().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: z.string().trim().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers, and single hyphens only.'),
   organisationType: z.string().trim().min(2).max(80),
   applicantEmail: z.string().trim().email().max(254).transform(value => value.toLowerCase()),
   administratorEmail: z.string().trim().email().max(254).transform(value => value.toLowerCase()),
@@ -25,7 +25,12 @@ export async function POST(request: NextRequest) {
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: 'Invalid JSON.' }, { status: 400 }); }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: 'Please check the application fields.' }, { status: 400 });
+  if (!parsed.success) {
+    return NextResponse.json({
+      error: 'Please correct the highlighted fields.',
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    }, { status: 400 });
+  }
   const supabase = await createClient();
   if (!supabase) return NextResponse.json({ error: 'Application service unavailable.' }, { status: 503 });
   const value = parsed.data;
