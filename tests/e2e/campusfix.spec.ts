@@ -19,6 +19,21 @@ test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
     expect(errors).toEqual([]);
   });
 
+  test('organisation application validation identifies invalid fields', async ({ page }) => {
+    await page.goto('/register-organisation');
+    await page.locator('#name').fill('Example Campus');
+    await page.locator('#slug').fill('Example Campus');
+    await page.locator('#organisationType').fill('University');
+    await page.locator('#applicantEmail').fill('contact@example.edu');
+    await page.locator('#administratorEmail').fill('admin@example.edu');
+    await page.locator('#contactName').fill('Campus Contact');
+    await page.locator('#administratorName').fill('Campus Administrator');
+    await page.getByRole('button', { name: 'Submit application' }).click();
+
+    await expect(page.getByRole('status')).toHaveText('Please correct the highlighted fields.');
+    await expect(page.locator('#slug-error')).toHaveText('Use lowercase letters, numbers, and single hyphens only.');
+  });
+
   test('student and administrator portals render cleanly and remain responsive', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/student/login');
