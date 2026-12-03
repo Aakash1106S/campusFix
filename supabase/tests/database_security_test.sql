@@ -18,8 +18,8 @@ DECLARE
   v_maya_id UUID := '11111111-1111-1111-1111-111111111111';
   v_role public.user_role;
 BEGIN
-  INSERT INTO auth.users (id, email, raw_user_meta_data)
-  VALUES (v_maya_id, 'maya@university.edu', '{"full_name": "Maya Lin"}'::jsonb);
+  INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  VALUES (v_maya_id, 'maya@university.edu', now(), '{"full_name": "Maya Lin"}'::jsonb);
 
   SELECT role INTO v_role FROM public.profiles WHERE id = v_maya_id;
 
@@ -130,8 +130,8 @@ DECLARE
   v_visible_issues INT;
 BEGIN
   -- Create Alex
-  INSERT INTO auth.users (id, email, raw_user_meta_data)
-  VALUES (v_alex_id, 'alex@university.edu', '{"full_name": "Alex Mercer"}'::jsonb);
+  INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  VALUES (v_alex_id, 'alex@university.edu', now(), '{"full_name": "Alex Mercer"}'::jsonb);
 
   -- Set session as Alex
   SET ROLE authenticated;
@@ -161,8 +161,8 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
 
   -- Create Admin user (auto-creates STUDENT profile via trigger)
-  INSERT INTO auth.users (id, email, raw_user_meta_data)
-  VALUES (v_admin_id, 'director@university.edu', '{"full_name": "Facilities Director"}'::jsonb);
+  INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  VALUES (v_admin_id, 'director@university.edu', now(), '{"full_name": "Facilities Director"}'::jsonb);
 
   -- Promote via trusted server-side admin provisioning (runs as superuser, no JWT context)
   UPDATE public.profiles SET role = 'ADMIN' WHERE id = v_admin_id;
@@ -181,10 +181,12 @@ BEGIN
   SELECT id INTO v_target_issue_id FROM public.issues WHERE reporter_id = v_maya_id LIMIT 1;
 
   UPDATE public.issues
-  SET status = 'IN_PROGRESS',
+  SET status = 'ASSIGNED',
       assigned_department = 'Plumbing Services',
       assigned_to_name = 'Vikram Sharma'
   WHERE id = v_target_issue_id;
+
+  UPDATE public.issues SET status = 'IN_PROGRESS' WHERE id = v_target_issue_id;
 
   SELECT status INTO v_new_status FROM public.issues WHERE id = v_target_issue_id;
   IF v_new_status != 'IN_PROGRESS' THEN
@@ -207,7 +209,7 @@ BEGIN
   SET ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
 
-  SELECT id INTO v_target_issue_id FROM public.issues WHERE reporter_id = v_maya_id LIMIT 1;
+  SELECT id INTO v_target_issue_id FROM public.issues WHERE reporter_id = v_maya_id AND status = 'IN_PROGRESS' LIMIT 1;
 
   UPDATE public.issues
   SET status = 'RESOLVED',
@@ -350,10 +352,11 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('request.jwt.claim.role', 'anon', true);
 
-  INSERT INTO auth.users (id, email, raw_user_meta_data)
+  INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data)
   VALUES (
     v_priya_id,
     'priya.nair@gmail.com',
+    now(),
     '{"full_name": "Priya Nair", "student_id_number": "KLV-2026-099", "phone_number": "+91 98765 00001"}'::jsonb
   );
 
@@ -678,19 +681,19 @@ BEGIN
   -- Re-activate admin for this test
   UPDATE public.profiles SET is_active = TRUE WHERE id = v_admin_id;
 
-  SELECT id INTO v_issue_id FROM public.issues WHERE reporter_id = v_maya_id AND status = 'REPORTED' LIMIT 1;
+  -- Historical fixture is inserted in a trusted transaction without modifying lifecycle triggers.
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM set_config('request.jwt.claim.role', '', true);
+  PERFORM set_config('request.jwt.claims', '', true);
+  INSERT INTO public.issues(reporter_id,title,description,category,building,floor,room_or_area,status,resolution_notes,resolved_at)
+  VALUES (v_maya_id,'Historic resolved defect','An old resolved fixture for reopen testing.','ELECTRICAL','Test building','1','Room', 'RESOLVED','Fixture resolution',now() - interval '8 days')
+  RETURNING id INTO v_issue_id;
 
-  -- Admin resolves issue and backdates resolved_at to 8 days ago
+  -- Student cannot reopen an issue resolved more than seven days ago.
   SET ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
   PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', true);
-
-  UPDATE public.issues
-  SET status = 'RESOLVED',
-      resolution_notes = 'Replaced ceiling tube and ballast.',
-      resolved_at = NOW() - INTERVAL '8 days'
-  WHERE id = v_issue_id;
 
   -- Student cannot reopen expired (>7 days) issue
   PERFORM set_config('request.jwt.claim.sub', v_maya_id::text, true);
@@ -711,11 +714,10 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub', '', true);
   PERFORM set_config('request.jwt.claim.role', '', true);
   PERFORM set_config('request.jwt.claims', '', true);
-  SELECT id INTO v_issue_id
-  FROM public.issues WHERE reporter_id = v_maya_id AND status = 'REOPENED' LIMIT 1;
-
   v_old_resolved_at := NOW() - INTERVAL '2 days';
-  UPDATE public.issues SET resolved_at = v_old_resolved_at WHERE id = v_issue_id;
+  INSERT INTO public.issues(reporter_id,title,description,category,building,floor,room_or_area,status,resolution_notes,resolved_at)
+  VALUES (v_maya_id,'Historic reopened defect','A reopened fixture for resolution testing.','PLUMBING','Test building','1','Room','REOPENED','Fixture resolution',v_old_resolved_at)
+  RETURNING id INTO v_issue_id;
 
   SET ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
@@ -793,11 +795,19 @@ BEGIN
     RAISE EXCEPTION 'TEST 17 FAILED: Direct privileged DELETE on issue_updates bypassed immutability trigger!';
   END IF;
 
-  -- 17d. Legitimate parent DELETE FROM issues (Admin) must cascade cleanly without deadlock
+  -- 17d. Administrators cannot delete issues. Trusted parent deletion still cascades.
   SET ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
   PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+  DELETE FROM public.issues WHERE id = v_issue_id;
+  IF NOT EXISTS (SELECT 1 FROM public.issues WHERE id = v_issue_id) THEN
+    RAISE EXCEPTION 'TEST 17 FAILED: Admin deleted issue despite deny policy!';
+  END IF;
+  RESET ROLE;
+  PERFORM set_config('request.jwt.claim.sub', '', true);
+  PERFORM set_config('request.jwt.claim.role', '', true);
+  PERFORM set_config('request.jwt.claims', '', true);
   DELETE FROM public.issues WHERE id = v_issue_id;
   IF EXISTS (SELECT 1 FROM public.issue_updates WHERE issue_id = v_issue_id) THEN
     RAISE EXCEPTION 'TEST 17 FAILED: Orphaned audit entries remained after parent delete!';
@@ -823,8 +833,8 @@ BEGIN
   PERFORM set_config('request.jwt.claim.role', '', true);
   PERFORM set_config('request.jwt.claims', '', true);
 
-  INSERT INTO auth.users (id, email, raw_user_meta_data)
-  VALUES (v_priya_id, 'priya.nair@gmail.com', '{"full_name": "Priya Nair Updated"}'::jsonb)
+  INSERT INTO auth.users (id, email, email_confirmed_at, raw_user_meta_data)
+  VALUES (v_priya_id, 'priya.nair@gmail.com', now(), '{"full_name": "Priya Nair Updated"}'::jsonb)
   ON CONFLICT (id) DO UPDATE SET raw_user_meta_data = EXCLUDED.raw_user_meta_data;
 
   -- Verify Priya filing a ticket & Admin transitioning directly to ASSIGNED fires NEW_ASSIGNMENT notification
@@ -837,7 +847,7 @@ BEGIN
   RETURNING id INTO v_issue_id;
 
   PERFORM set_config('request.jwt.claim.sub', v_admin_id::text, true);
-  UPDATE public.issues SET status = 'ASSIGNED' WHERE id = v_issue_id;
+  UPDATE public.issues SET status = 'ASSIGNED', assigned_department = 'Campus IT' WHERE id = v_issue_id;
 
   PERFORM set_config('request.jwt.claim.sub', v_priya_id::text, true);
   SELECT count(*) INTO v_assign_notif_count

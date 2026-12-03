@@ -14,6 +14,7 @@ import {
   Network,
   ShieldCheck,
   Sparkles,
+  UsersRound,
   Wrench,
 } from 'lucide-react';
 import { STANDARD_CATEGORY_CODES } from '@/types/app.types';
@@ -112,6 +113,9 @@ export default function LandingPage() {
           </Link>
 
           <nav aria-label="Main navigation" className="hidden items-center gap-9 md:flex">
+            <a className="text-sm text-white/70 transition-colors hover:text-white" href="#portals">
+              Portals
+            </a>
             <a className="text-sm text-white/70 transition-colors hover:text-white" href="#how-it-works">
               How it works
             </a>
@@ -125,13 +129,13 @@ export default function LandingPage() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              href="/login"
+              href="/student/login"
               className="whitespace-nowrap rounded-full px-2 py-2 text-xs font-medium text-white/80 transition-colors hover:text-white sm:px-4 sm:text-sm"
             >
               Log in
             </Link>
             <Link
-              href="/register"
+              href="/student/register"
               className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 text-xs font-medium text-civic-heavy transition-all hover:bg-blue-50 hover:shadow-lg sm:gap-2 sm:px-5 sm:text-sm"
             >
               <span className="sm:hidden">Report</span>
@@ -167,7 +171,7 @@ export default function LandingPage() {
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href="/register"
+                  href="/student/register"
                   className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-white px-6 text-sm font-medium text-civic-heavy transition-all hover:-translate-y-0.5 hover:bg-blue-50 hover:shadow-xl"
                 >
                   Report an issue
@@ -255,6 +259,68 @@ export default function LandingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
         </section>
 
+        <section id="portals" className="scroll-mt-20 bg-white py-14 sm:py-20">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="mb-7 max-w-2xl">
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#2563c9]">
+                Choose your portal
+              </p>
+              <h2 className="mt-3 text-3xl font-medium tracking-[-0.05em] text-[#0f2f63] sm:text-4xl">
+                The right tools for your role.
+              </h2>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <article className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#dbe5f5] bg-[#f7faff] p-6 sm:flex-row sm:items-center sm:p-8">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e7efff] text-[#2563c9]">
+                    <UsersRound className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold text-[#0f2f63]">Student Portal</h3>
+                    <p className="mt-1 max-w-md text-sm leading-6 text-[#64748b]">
+                      Submit complaints, track campus issues and receive updates.
+                    </p>
+                    <Link
+                      href="/student/register"
+                      className="mt-3 inline-flex text-sm font-medium text-[#2563c9] hover:underline"
+                    >
+                      Create a student account
+                    </Link>
+                  </div>
+                </div>
+                <Link
+                  href="/student/login"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                >
+                  Student sign in
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </article>
+
+              <article className="flex flex-col justify-between gap-6 rounded-[24px] border border-[#172d4d] bg-[#0f2f63] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+                <div className="flex items-start gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#a8c8ff] ring-1 ring-white/10">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold">Administrator Portal</h3>
+                    <p className="mt-1 max-w-md text-sm leading-6 text-blue-100/75">
+                      Manage complaints, users and campus operations. Access is limited to authorized administrators.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/admin/login"
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  Administrator sign in
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </article>
+            </div>
+          </div>
+        </section>
+
         <section id="how-it-works" className="scroll-mt-20 bg-white py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-5 sm:px-8">
             <div className="grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-end">
@@ -310,7 +376,7 @@ export default function LandingPage() {
                 the category that fits and add the location details your campus supports.
               </p>
               <Link
-                href="/register"
+                href="/student/register"
                 className="group mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#2563c9]"
               >
                 Start a report
@@ -401,7 +467,7 @@ export default function LandingPage() {
               </h2>
             </div>
             <Link
-              href="/register"
+              href="/student/register"
               className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-white px-6 text-sm font-medium text-[#0f2f63] transition-all hover:-translate-y-0.5 hover:bg-blue-50"
             >
               Create a student account
@@ -421,8 +487,9 @@ export default function LandingPage() {
           </Link>
           <p className="text-xs text-white/55">Report it. Track it. Fix it.</p>
           <div className="flex items-center gap-5 text-xs text-white/65">
-            <Link href="/login" className="transition-colors hover:text-white">Log in</Link>
-            <Link href="/register" className="transition-colors hover:text-white">Register</Link>
+            <Link href="/student/login" className="transition-colors hover:text-white">Student sign in</Link>
+            <Link href="/admin/login" className="transition-colors hover:text-white">Administrator sign in</Link>
+            <Link href="/register-organisation" className="transition-colors hover:text-white">Register your organisation</Link>
           </div>
         </div>
       </footer>

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Database } from '@/types/database.types';
@@ -29,6 +30,8 @@ const password = 'Local-Test-Password-123!';
 const createdUserIds: string[] = [];
 const createdIssueIds: string[] = [];
 const createdStoragePaths: string[] = [];
+const createdInvitationIds: string[] = [];
+let invitationSchemaAvailable = false;
 
 async function createVerifiedUser(email: string) {
   if (!admin) throw new Error('Service-role client not initialized');
@@ -62,6 +65,8 @@ async function createIssue(
 ) {
   const result = await session
     .from('issues')
+    // This suite targets the legacy schema before tenant ownership exists.
+    // @ts-expect-error Legacy-schema fixture intentionally has no organisation_id.
     .insert({
       reporter_id: reporterId,
       ticket_number: 'SPOOFED-TICKET',
@@ -84,12 +89,43 @@ async function createIssue(
   return result.data;
 }
 
+async function createAdminInvitation(email: string) {
+  if (!admin) throw new Error('Service-role client is required');
+
+  const tokenHash = randomBytes(32).toString('hex');
+  const created = await admin.rpc('create_admin_invitation', {
+    p_email: email.toLowerCase(),
+    p_full_name: email.split('@')[0],
+    p_invited_by: adminId,
+    p_token_hash: tokenHash,
+  });
+  if (created.error || !created.data) {
+    throw created.error ?? new Error('Could not create the disposable administrator invitation');
+  }
+  createdInvitationIds.push(created.data);
+
+  // Production creates the invitation before provisioning the Auth account.
+  const invitee = await createVerifiedUser(email);
+
+  const attached = await admin.rpc('attach_admin_invitation_user', {
+    p_invitation_id: created.data,
+    p_invited_by: adminId,
+    p_auth_user_id: invitee.id,
+  });
+  if (attached.error || !attached.data) {
+    throw attached.error ?? new Error('Could not attach the disposable invitee');
+  }
+  return { id: created.data, tokenHash, invitee };
+}
+
 beforeAll(async () => {
   if (!localAvailable) return;
   if (!serviceRoleKey || !anonKey) throw new Error('Local Supabase keys are missing');
 
   admin = client(serviceRoleKey);
   anon = client(anonKey);
+  const invitationSchema = await admin.from('admin_invitations').select('id').limit(0);
+  invitationSchemaAvailable = invitationSchema.error === null;
 
   const studentOneUser = await createVerifiedUser(`student-one-${suffix}@example.test`);
   const studentTwoUser = await createVerifiedUser(`student-two-${suffix}@example.test`);
@@ -114,6 +150,16 @@ beforeAll(async () => {
 afterAll(async () => {
   if (!localAvailable || !admin) return;
   const cleanupFailures: string[] = [];
+
+  if (createdInvitationIds.length > 0 && invitationSchemaAvailable) {
+    const invitationCleanup = await admin
+      .from('admin_invitations')
+      .delete()
+      .in('id', [...new Set(createdInvitationIds)]);
+    if (invitationCleanup.error) {
+      cleanupFailures.push(`Invitation cleanup failed: ${invitationCleanup.error.message}`);
+    }
+  }
 
   if (createdStoragePaths.length > 0) {
     const storagePaths = [...new Set(createdStoragePaths)];
@@ -209,6 +255,7 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
     const forged = await studentOne
       .from('issues')
+      // @ts-expect-error Legacy-schema fixture intentionally has no organisation_id.
       .insert({
         reporter_id: studentTwoId,
         title: 'Forged reporter issue',
@@ -244,6 +291,117 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
     expect(persisted.error, 'role verification lookup').toBeNull();
     expect(persisted.data?.role).toBe('STUDENT');
+  });
+
+  it('blocks an authenticated administrator from bypassing the invitation role guard', async ({ skip }) => {
+    if (!invitationSchemaAvailable) {
+      skip();
+      return;
+    }
+
+    const update = await adminSession
+      .from('profiles')
+      .update({ role: 'ADMIN' })
+      .eq('id', studentOneId)
+      .select('id, role')
+      .maybeSingle();
+
+    expect(update.error === null || update.data === null).toBe(true);
+
+    const persisted = await admin
+      .from('profiles')
+      .select('role')
+      .eq('id', studentOneId)
+      .single();
+    expect(persisted.data?.role).toBe('STUDENT');
+  });
+
+  it('serializes concurrent invitation acceptance so only the attached account becomes ADMIN', async ({ skip }) => {
+    if (!invitationSchemaAvailable) {
+      skip();
+      return;
+    }
+
+    const { id, tokenHash, invitee } = await createAdminInvitation(`invitee-${suffix}@example.test`);
+
+    const results = await Promise.all([
+      admin.rpc('accept_admin_invitation', {
+        p_token_hash: tokenHash,
+        p_auth_user_id: invitee.id,
+      }),
+      admin.rpc('accept_admin_invitation', {
+        p_token_hash: tokenHash,
+        p_auth_user_id: studentOneId,
+      }),
+    ]);
+
+    expect(results.every((result) => result.error === null)).toBe(true);
+    expect(results.filter((result) => result.data === 'ACCEPTED')).toHaveLength(1);
+    expect(results.some((result) => result.data === 'USER_MISMATCH' || result.data === 'ALREADY_ACCEPTED')).toBe(true);
+
+    const inviteeProfile = await admin
+      .from('profiles')
+      .select('role, is_active')
+      .eq('id', invitee.id)
+      .single();
+    const otherProfile = await admin
+      .from('profiles')
+      .select('role, is_active')
+      .eq('id', studentOneId)
+      .single();
+    const invitation = await admin
+      .from('admin_invitations')
+      .select('status, auth_user_id')
+      .eq('id', id)
+      .single();
+
+    expect(inviteeProfile.data).toMatchObject({ role: 'ADMIN', is_active: true });
+    expect(otherProfile.data?.role).toBe('STUDENT');
+    expect(invitation.data).toMatchObject({ status: 'ACCEPTED', auth_user_id: invitee.id });
+  });
+
+  it('linearizes revocation against acceptance without activating a revoked invitee', async ({ skip }) => {
+    if (!invitationSchemaAvailable) {
+      skip();
+      return;
+    }
+
+    const { id, tokenHash, invitee } = await createAdminInvitation(`revoked-invitee-${suffix}@example.test`);
+
+    const [revocation, acceptance] = await Promise.all([
+      admin.rpc('revoke_admin_invitation', {
+        p_invitation_id: id,
+        p_actor_id: adminId,
+      }),
+      admin.rpc('accept_admin_invitation', {
+        p_token_hash: tokenHash,
+        p_auth_user_id: invitee.id,
+      }),
+    ]);
+
+    expect(revocation.error).toBeNull();
+    expect(acceptance.error).toBeNull();
+    const invitation = await admin
+      .from('admin_invitations')
+      .select('status, auth_user_id')
+      .eq('id', id)
+      .single();
+    const inviteeProfile = await admin
+      .from('profiles')
+      .select('role, is_active')
+      .eq('id', invitee.id)
+      .single();
+
+    if (invitation.data?.status === 'REVOKED') {
+      expect(revocation.data).toBe('REVOKED');
+      expect(acceptance.data).toBe('REVOKED');
+      expect(inviteeProfile.data).toMatchObject({ role: 'STUDENT', is_active: false });
+    } else {
+      expect(invitation.data?.status).toBe('ACCEPTED');
+      expect(revocation.data).toBe('ACCEPTED');
+      expect(acceptance.data).toBe('ACCEPTED');
+      expect(inviteeProfile.data).toMatchObject({ role: 'ADMIN', is_active: true });
+    }
   });
 
   it('enforces cross-user issue reads, updates, and deletes', async () => {
@@ -312,6 +470,10 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
   it('allows admin lifecycle updates and blocks immutable issue fields', async () => {
     const issue = await createIssue(studentOne, studentOneId, 'Lifecycle issue', 'Lifecycle Room');
 
+    const studentAttempt = await studentOne.from('issues')
+      .update({ title: 'Unauthorized replacement' }).eq('id', issue.id).select('id').maybeSingle();
+    expect(studentAttempt.error).not.toBeNull();
+
     const lifecycle = await adminSession
       .from('issues')
       .update({ status: 'UNDER_REVIEW' })
@@ -328,6 +490,16 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
       .select('id')
       .maybeSingle();
     expect(immutable.error).not.toBeNull();
+
+    const studentImmutable = await studentOne
+      .from('issues')
+      .update({ title: 'Unauthorized replacement' })
+      .eq('id', issue.id)
+      .select('id, title')
+      .maybeSingle();
+    expect(studentImmutable.error !== null || studentImmutable.data === null).toBe(true);
+    const unchanged = await adminSession.from('issues').select('title, reporter_id').eq('id', issue.id).single();
+    expect(unchanged.data).toMatchObject({ title: 'Lifecycle issue', reporter_id: studentOneId });
 
     const invalid = await adminSession
       .from('issues')
@@ -349,6 +521,7 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
     const audit = await studentOne
       .from('issue_updates')
+      // @ts-expect-error This forgery test targets the pre-tenant legacy schema.
       .insert({
         issue_id: issue.id,
         author_id: studentOneId,
@@ -362,6 +535,7 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
     const assignment = await studentOne
       .from('assignments')
+      // @ts-expect-error This forgery test targets the pre-tenant legacy schema.
       .insert({
         issue_id: issue.id,
         department: 'Unauthorized Department',
@@ -373,6 +547,7 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
     const notification = await studentOne
       .from('notifications')
+      // @ts-expect-error This forgery test targets the pre-tenant legacy schema.
       .insert({
         user_id: studentOneId,
         issue_id: issue.id,

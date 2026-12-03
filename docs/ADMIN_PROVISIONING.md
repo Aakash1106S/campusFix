@@ -1,17 +1,17 @@
-# CampusFix Admin Provisioning
+# Platform owner and organisation administrator provisioning
 
-Public registration always creates `STUDENT` profiles.
+**Local validation only. Production operations require an approved, independently reviewed procedure and must not be executed from this document.** The retired global administrator provisioning and invitation endpoints are disabled. Do not use historical instructions that change `profiles.role`, create passwords, or use a global administrator invitation.
 
-Administrator provisioning is a controlled server operation. Existing users must be promoted
-through the service-role provisioning script or an explicitly approved database maintenance
-operation.
+## Platform owner bootstrap
 
-The provisioning script supports:
+Platform owners are separate from organisation memberships and do not automatically receive tenant complaint access. The database function `bootstrap_platform_owner(uuid)` is restricted to the trusted service role. It locks the owner table, succeeds only if no owner exists, checks that the existing Auth identity is email verified, not deleted or banned, and has an active profile, and writes a `OWNER_BOOTSTRAPPED` audit event. It does not create an account or change a profile role. Concurrent attempts are serialized; once any owner row exists, bootstrap refuses further requests.
 
-- Creating a verified admin user with a supplied initial password
-- Promoting an existing verified user
-- Setting `role = 'ADMIN'`
-- Setting `is_active = true`
+`scripts/bootstrap-local-platform-owner.mjs` is explicitly restricted to disposable local API port 64321. With a verified disposable account UUID it defaults to a read-only eligibility check; `--execute` requests the one-time local bootstrap. It must never be used as a production provisioning tool. Local testing of this function and script does not authorize hosted use.
 
-Run the script only from a trusted server environment with the service-role credential.
-Never expose the credential in browser code or documentation.
+Before any future production bootstrap, an authorized operator must independently verify the intended person and the exact existing verified Auth UUID through a trusted channel, inspect whether an owner already exists, review the deployed function and its grants, and verify that an audited backup and rollback plan are available. A second authorized reviewer should confirm the intended identity and project. Only then may the organization owner approve an exact one-time service-role operation. Service credentials must be supplied through the approved secret mechanism, never command-line arguments, files, logs, or browser code. Afterward, verify the single intended owner row and audit event, verify that an ordinary user cannot call the function, and confirm the owner can access the platform control plane without gaining a tenant membership. Escalate unexpected results; do not retry by deleting owner records or disabling guards. Production rehearsal, project identification, approval, credential handling, and access policy remain operational prerequisites.
+
+## Organisation administrators
+
+A platform owner reviews an organisation application and must independently verify the applicant's authority. Approval issues a single-use, expiring invitation bound to the proposed administrator's email. The recipient signs in or registers with that email, verifies it, and accepts at `/admin/invitation`. Existing Auth identities are reused without changing their global roles. An authorised organisation administrator may invite additional administrators through the tenant admin interface. Invite creation, rotation, revocation, expiry and acceptance are tenant-scoped; acceptance requires a verified matching identity and eligible inviter.
+
+Students obtain tenant membership through the organisation's configured registration policy and administrator review. See [organisation onboarding](ORGANISATION_ONBOARDING.md) and the [deployment guide](DEPLOYMENT.md) for configuration and outstanding release gates. All credentials remain server-only; no `NEXT_PUBLIC_*` service-role credential is supported.

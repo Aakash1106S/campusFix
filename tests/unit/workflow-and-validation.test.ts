@@ -12,6 +12,7 @@ import {
 } from '@/lib/validations/issue';
 import { categoryCreateSchema, locationCreateSchema } from '@/lib/validations/catalog';
 import { runAdvisoryTriage } from '@/lib/gemini/triage';
+import { getSafeAuthRedirect } from '@/lib/auth/redirects';
 
 describe('Workflow State Machine', () => {
   it('allows full forward lifecycle SUBMITTED -> UNDER_REVIEW -> APPROVED -> ASSIGNED -> IN_PROGRESS -> RESOLVED', () => {
@@ -128,6 +129,15 @@ describe('Zod Validation Schemas', () => {
         contentType: 'image/png',
       }).success
     ).toBe(true);
+  });
+});
+
+describe('Authentication redirects', () => {
+  it('keeps redirects within the expected portal and rejects external destinations', () => {
+    expect(getSafeAuthRedirect('STUDENT', '/my-reports')).toBe('/my-reports');
+    expect(getSafeAuthRedirect('STUDENT', '/admin/dashboard')).toBe('/dashboard');
+    expect(getSafeAuthRedirect('ADMIN', '//example.com')).toBe('/admin/dashboard');
+    expect(getSafeAuthRedirect('ADMIN', '/admin/issues')).toBe('/admin/issues');
   });
 });
 

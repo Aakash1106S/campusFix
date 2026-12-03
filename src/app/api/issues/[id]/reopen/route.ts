@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { reopenIssueSchema } from '@/lib/validations/issue';
 import { isReopenEligible } from '@/lib/workflow';
 import type { IssueStatus } from '@/types/app.types';
@@ -9,7 +9,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -38,13 +38,14 @@ export async function POST(
     .from('issues')
     .select('id, reporter_id, status, resolved_at')
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .single();
 
   if (fetchError || !issue) {
     return NextResponse.json({ error: 'Issue not found' }, { status: 404 });
   }
 
-  if (issue.reporter_id !== ctx.userId && ctx.profile.role !== 'ADMIN') {
+  if (issue.reporter_id !== ctx.userId && ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -63,6 +64,7 @@ export async function POST(
       reopened_at: new Date().toISOString(),
     })
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .select('*')
     .single();
 

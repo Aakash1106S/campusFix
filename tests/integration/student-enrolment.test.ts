@@ -1,0 +1,84 @@
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { createClient } from '@supabase/supabase-js';
+import { describe, expect, it } from 'vitest';
+
+const url = process.env.API_URL ?? '';
+if (url !== 'http://127.0.0.1:60321' || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires the explicitly isolated local 60321 project.');
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const service = createClient(url, process.env.SERVICE_ROLE_KEY, options);
+
+describe('student enrolment token isolation', () => {
+  it('enforces verified identities, expiry, issuer eligibility, rate limits, revocation and tenant boundaries', async () => {
+    const suffix = randomUUID(), password = `Local-${randomUUID()}!`, org = randomUUID(), foreignOrg = randomUUID();
+    async function user(label: string, verified = true) {
+      const email = `${label}-${suffix}@example.test`;
+      const result = await service.auth.admin.createUser({ email, password, email_confirm: verified });
+      expect(result.error).toBeNull();
+      const session = createClient(url, process.env.ANON_KEY!, options);
+      if (verified) expect((await session.auth.signInWithPassword({ email, password })).error).toBeNull();
+      return { id: result.data.user!.id, email, session };
+    }
+    const admin = await user('student-code-admin'), student = await user('student-code-student'), other = await user('student-code-other');
+    expect((await service.from('organisations').insert([org, foreignOrg].map((id, i) => ({ id, name: `Student enrolment ${i}`, slug: `student-enrol-${i}-${suffix}`, organisation_type: 'education', status: 'ACTIVE', approved_at: new Date().toISOString() })))).error).toBeNull();
+    expect((await service.from('organisation_settings').insert([{ organisation_id: org }, { organisation_id: foreignOrg }])).error).toBeNull();
+    expect((await service.from('organisation_memberships').insert({ organisation_id: org, user_id: admin.id, role: 'ORG_ADMIN', status: 'ACTIVE', joined_at: new Date().toISOString() })).error).toBeNull();
+    const issue = async (email: string | null, maxUses = 1) => {
+      const result = await admin.session.rpc('create_student_enrolment_token', { p_organisation_id: org, p_email: email, p_max_uses: maxUses });
+      expect(result.error).toBeNull(); expect(result.data).toHaveLength(1); return result.data[0] as { id: string; token: string };
+    };
+    const accept = (session: typeof student.session, token: string) => session.rpc('accept_student_enrolment_token', { p_token: token, p_student_id: 'S123', p_department: 'Science' });
+    expect((await student.session.rpc('create_student_enrolment_token', { p_organisation_id: org, p_email: null, p_max_uses: 1 })).error).not.toBeNull();
+    expect((await admin.session.rpc('create_student_enrolment_token', { p_organisation_id: foreignOrg, p_email: null, p_max_uses: 1 })).error).not.toBeNull();
+    const invitation = await issue(student.email);
+    expect((await other.session.rpc('list_student_enrolment_tokens', { p_organisation_id: org })).error).not.toBeNull();
+    expect((await other.session.from('student_enrolment_tokens').select('*')).error).not.toBeNull();
+    expect((await accept(other.session, invitation.token)).data).toBe('UNAVAILABLE');
+    expect((await accept(student.session, invitation.token)).data).toBe('ACCEPTED');
+    expect((await accept(student.session, invitation.token)).data).toBe('UNAVAILABLE');
+    const membership = await service.from('organisation_memberships').select('role,status,student_id_number,department').eq('organisation_id', org).eq('user_id', student.id).single();
+    expect(membership.data).toEqual({ role: 'STUDENT', status: 'ACTIVE', student_id_number: 'S123', department: 'Science' });
+    expect((await service.from('organisation_memberships').select('id').eq('organisation_id', foreignOrg).eq('user_id', student.id)).data).toHaveLength(0);
+    const revoked = await issue(null);
+    expect((await admin.session.rpc('revoke_student_enrolment_token', { p_organisation_id: foreignOrg, p_id: revoked.id })).error).not.toBeNull();
+    expect((await admin.session.rpc('revoke_student_enrolment_token', { p_organisation_id: org, p_id: revoked.id })).data).toBe(true);
+    expect((await accept(other.session, revoked.token)).data).toBe('UNAVAILABLE');
+    const expired = await issue(null);
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const lastWeek = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
+    expect((await service.from('student_enrolment_tokens').update({ created_at: lastWeek, expires_at: yesterday }).eq('id', expired.id)).error).toBeNull();
+    expect((await accept(other.session, expired.token)).data).toBe('UNAVAILABLE');
+    const limited = await user('student-code-limited');
+    const limitedCode = await issue(null);
+    for (let i = 0; i < 10; i++) expect((await accept(limited.session, '0'.repeat(64))).data).toBe('UNAVAILABLE');
+    expect((await accept(limited.session, limitedCode.token)).data).toBe('UNAVAILABLE');
+    const anonymous = createClient(url, process.env.ANON_KEY!, options);
+    expect((await accept(anonymous, limitedCode.token)).error).not.toBeNull();
+    const unverified = await user('student-code-unverified');
+    const port = execFileSync('docker', ['port', 'supabase_db_CampusFixStabInventory', '5432/tcp'], { encoding: 'utf8' });
+    if (!port.trim().split('\n').every(line => /:60322$/.test(line)) || !/^[0-9a-f-]{36}$/.test(unverified.id)) throw new Error('Unexpected local database target.');
+    execFileSync('docker', ['exec', 'supabase_db_CampusFixStabInventory', 'psql', '-X', '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-q', '-c', `UPDATE auth.users SET email_confirmed_at=NULL WHERE id='${unverified.id}'::uuid`]);
+    expect((await accept(unverified.session, limitedCode.token)).data).toBe('UNAVAILABLE');
+    const disabledCode = await issue(null);
+    expect((await service.from('organisation_settings').update({ student_registration_policy: 'DISABLED' }).eq('organisation_id', org)).error).toBeNull();
+    expect((await accept(other.session, disabledCode.token)).data).toBe('UNAVAILABLE');
+    expect((await service.from('organisation_settings').update({ student_registration_policy: 'INVITATION_ONLY' }).eq('organisation_id', org)).error).toBeNull();
+    const multi = await issue(null, 2);
+    const multiA = await user('student-code-multia'), multiB = await user('student-code-multib'), multiC = await user('student-code-multic');
+    expect((await accept(multiA.session, multi.token)).data).toBe('ACCEPTED');
+    expect((await accept(multiB.session, multi.token)).data).toBe('ACCEPTED');
+    expect((await accept(multiC.session, multi.token)).data).toBe('UNAVAILABLE');
+    expect((await service.from('organisation_memberships').update({ status: 'SUSPENDED' }).eq('organisation_id', org).eq('user_id', multiA.id)).error).toBeNull();
+    const suspendedCode = await issue(null);
+    expect((await accept(multiA.session, suspendedCode.token)).data).toBe('UNAVAILABLE');
+    const concurrent = await issue(null);
+    const another = await user('student-code-another');
+    const results = await Promise.all([accept(other.session, concurrent.token), accept(another.session, concurrent.token)]);
+    expect(results.every(r => !r.error)).toBe(true);
+    expect(results.filter(r => r.data === 'ACCEPTED')).toHaveLength(1);
+    const staleIssuer = await issue(null);
+    expect((await service.from('organisation_memberships').update({ status: 'SUSPENDED' }).eq('organisation_id', org).eq('user_id', admin.id)).error).toBeNull();
+    const remaining = results[0].data === 'ACCEPTED' ? another : other;
+    expect((await accept(remaining.session, staleIssuer.token)).data).toBe('UNAVAILABLE');
+  }, 30000);
+});

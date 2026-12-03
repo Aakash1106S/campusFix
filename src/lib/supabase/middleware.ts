@@ -5,15 +5,25 @@ import type { Database } from '@/types/database.types';
 import { getSupabasePublicConfig } from '@/lib/env';
 
 const STUDENT_PROTECTED_PREFIXES = [
+  '/student',
   '/dashboard',
   '/report',
   '/my-reports',
   '/issues',
   '/profile',
+  '/join',
 ];
 
 const ADMIN_PROTECTED_PREFIXES = ['/admin'];
-const AUTH_PAGES = ['/login', '/register'];
+const STUDENT_LOGIN_PATHS = ['/login', '/register', '/student/login', '/student/register'];
+const ADMIN_INVITATION_PATHS = ['/admin/register', '/admin/invite/accept', '/admin/invitation'];
+const AUTH_PAGES = [
+  ...STUDENT_LOGIN_PATHS,
+  '/admin/login',
+  ...ADMIN_INVITATION_PATHS,
+  '/forgot-password',
+  '/reset-password',
+];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {
   return prefixes.some(
@@ -23,22 +33,38 @@ function matchesPrefix(pathname: string, prefixes: string[]): boolean {
 
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  const isStudentRoute = matchesPrefix(pathname, STUDENT_PROTECTED_PREFIXES);
-  const isAdminRoute = matchesPrefix(pathname, ADMIN_PROTECTED_PREFIXES);
-  const isAuthPage = matchesPrefix(pathname, AUTH_PAGES);
+  const isStudentAuthRoute =
+    pathname === '/student/login' || pathname === '/student/register';
+  const isStudentRoute =
+    !isStudentAuthRoute && matchesPrefix(pathname, STUDENT_PROTECTED_PREFIXES);
+  const isAdminLogin = pathname === '/admin/login';
+  const isAdminInvitationAccept = ADMIN_INVITATION_PATHS.includes(pathname);
+  const isAdminRoute =
+    matchesPrefix(pathname, ADMIN_PROTECTED_PREFIXES) &&
+    !isAdminLogin &&
+    !isAdminInvitationAccept;
+  const isAuthPage = AUTH_PAGES.includes(pathname);
+  const createNextResponse = () => {
+    const nextResponse = NextResponse.next({ request });
+    if (isAdminInvitationAccept) {
+      nextResponse.headers.set('Cache-Control', 'no-store');
+      nextResponse.headers.set('Referrer-Policy', 'no-referrer');
+    }
+    return nextResponse;
+  };
 
   const config = getSupabasePublicConfig();
   if (!config) {
     if (isStudentRoute || isAdminRoute) {
       const redirectUrl = request.nextUrl.clone();
-      redirectUrl.pathname = '/login';
+      redirectUrl.pathname = isAdminRoute ? '/admin/login' : '/student/login';
       redirectUrl.searchParams.set('error', 'setup_required');
       return NextResponse.redirect(redirectUrl);
     }
-    return NextResponse.next({ request });
+    return createNextResponse();
   }
 
-  let response = NextResponse.next({ request });
+  let response = createNextResponse();
 
   const supabase = createServerClient<Database>(config.url, config.key, {
     cookies: {
@@ -51,7 +77,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        response = NextResponse.next({ request });
+        response = createNextResponse();
         cookiesToSet.forEach(({ name, value, options }) => {
           response.cookies.set(name, value, options);
         });
@@ -66,7 +92,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (!user || !user.email_confirmed_at) {
     if (isStudentRoute || isAdminRoute) {
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = '/login';
+      loginUrl.pathname = isAdminRoute ? '/admin/login' : '/student/login';
       loginUrl.searchParams.set('next', pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -82,25 +108,42 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (!profile || !profile.is_active) {
     if (isStudentRoute || isAdminRoute) {
       const loginUrl = request.nextUrl.clone();
-      loginUrl.pathname = '/login';
+      loginUrl.pathname = isAdminRoute ? '/admin/login' : '/student/login';
+      loginUrl.searchParams.set('error', 'account_disabled');
+      return NextResponse.redirect(loginUrl);
+    }
+    if (
+      isAdminInvitationAccept ||
+      pathname === '/forgot-password' ||
+      pathname === '/reset-password'
+    ) {
+      return response;
+    }
+    if (isAuthPage) {
+      if (request.nextUrl.searchParams.get('error') === 'account_disabled') {
+        return response;
+      }
+      const loginUrl = request.nextUrl.clone();
+      loginUrl.pathname = isAdminLogin ? '/admin/login' : '/student/login';
       loginUrl.searchParams.set('error', 'account_disabled');
       return NextResponse.redirect(loginUrl);
     }
     return response;
   }
 
-  const role = profile?.role ?? 'STUDENT';
-
-  if (isAdminRoute && role !== 'ADMIN') {
-    const denyUrl = request.nextUrl.clone();
-    denyUrl.pathname = '/dashboard';
-    denyUrl.searchParams.set('error', 'admin_only');
-    return NextResponse.redirect(denyUrl);
-  }
-
   if (isAuthPage) {
+    if (isAdminLogin) return response;
+
+    if (
+      isAdminInvitationAccept ||
+      pathname === '/forgot-password' ||
+      pathname === '/reset-password'
+    ) {
+      return response;
+    }
+
     const destUrl = request.nextUrl.clone();
-    destUrl.pathname = role === 'ADMIN' ? '/admin/dashboard' : '/dashboard';
+    destUrl.pathname = '/dashboard';
     destUrl.search = '';
     return NextResponse.redirect(destUrl);
   }

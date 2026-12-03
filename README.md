@@ -1,5 +1,9 @@
 # 🚀 CampusFix
 
+> The multi-organisation SaaS cutover is under development and is not ready for
+> deployment or public onboarding. See the [current checkpoint](docs/COMBINED_PHASE3_PHASE4_CHECKPOINT.md)
+> for implemented workflows, local test results, and outstanding security work.
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,50:2563EB,100:06B6D4&height=220&section=header&text=CampusFix&fontSize=65&fontColor=ffffff&fontAlignY=38&desc=Report%20it.%20Track%20it.%20Resolve%20it.&descAlignY=60&descSize=18" width="100%" />
@@ -22,7 +26,7 @@
 
 **CampusFix** is an intelligent, web-based campus issue reporting and resolution platform designed to transform how educational institutions manage infrastructure and maintenance problems.
 
-From broken classroom equipment to electrical faults, water supply issues, and unreliable Wi-Fi, CampusFix brings students, faculty, administrators, and maintenance personnel together through one centralized platform.
+From broken classroom equipment to electrical faults, water supply issues, and unreliable Wi-Fi, CampusFix lets students report issues and administrators coordinate maintenance through one platform. Maintenance assignments are records, not separate login roles.
 
 We aim to replace fragmented complaint systems with a transparent, accountable, and AI-assisted maintenance workflow.
 

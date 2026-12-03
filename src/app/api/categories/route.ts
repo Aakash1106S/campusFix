@@ -1,19 +1,21 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { categoryCreateSchema } from '@/lib/validations/catalog';
+import { z } from 'zod';
 
 export async function GET(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const includeInactive =
-    request.nextUrl.searchParams.get('all') === 'true' && ctx.profile.role === 'ADMIN';
+    request.nextUrl.searchParams.get('all') === 'true' && ctx.organisation.role === 'ORG_ADMIN';
 
   let query = ctx.supabase
     .from('categories')
     .select('*')
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true });
 
@@ -30,11 +32,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
   }
 
@@ -45,18 +47,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
   }
 
-  const parsed = categoryCreateSchema.safeParse(body);
+  const parsed = categoryCreateSchema.extend({ organisationSlug: z.string().min(1).max(80) }).safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },
       { status: 400 }
     );
   }
+  if (parsed.data.organisationSlug !== ctx.organisation.slug) return NextResponse.json({ error: 'Your selected organisation changed. Reload this page.' }, { status: 409 });
+  const category = categoryCreateSchema.parse(parsed.data);
 
   const { data, error } = await ctx.supabase
     .from('categories')
     .insert({
-      ...parsed.data,
+      ...category,
+      organisation_id: ctx.organisation.organisationId,
       created_by: ctx.userId,
     })
     .select('*')

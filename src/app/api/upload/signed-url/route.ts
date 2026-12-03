@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { signedUrlRequestSchema } from '@/lib/validations/issue';
 import { isWithinRateLimit } from '@/lib/security/rate-limit';
 
@@ -10,7 +10,7 @@ const MIME_TO_EXT: Record<'image/jpeg' | 'image/png' | 'image/webp', string> = {
 };
 
 export async function POST(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
     .from('issues')
     .select('id, reporter_id, status')
     .eq('id', issueId)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .single();
 
   if (issueError || !issue) {
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
   }
 
   const isOwner = issue.reporter_id === ctx.userId;
-  const isAdmin = ctx.profile.role === 'ADMIN';
+  const isAdmin = ctx.organisation.role === 'ORG_ADMIN';
 
   if (!isOwner && !isAdmin) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'contentType is required for upload.' }, { status: 400 });
     }
     const ext = MIME_TO_EXT[contentType];
-    const objectPath = `issues/${issueId}/${crypto.randomUUID()}.${ext}`;
+    const objectPath = `organisations/${ctx.organisation.organisationId}/issues/${issueId}/${crypto.randomUUID()}.${ext}`;
 
     const { data, error } = await ctx.supabase.storage
       .from('issue-attachments')
@@ -84,11 +85,10 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  // Action: view — enforce strict single-segment path inside issues/{issueId}/
-  const expectedPrefix = `issues/${issueId}/`;
-  const relativeFile = path?.startsWith(expectedPrefix)
-    ? path.slice(expectedPrefix.length)
-    : '';
+  // Legacy paths are retained for reading during the verified copy migration.
+  const prefixes = [`organisations/${ctx.organisation.organisationId}/issues/${issueId}/`, `issues/${issueId}/`];
+  const prefix = prefixes.find(item => path?.startsWith(item));
+  const relativeFile = path && prefix ? path.slice(prefix.length) : '';
   if (
     !path ||
     !relativeFile ||
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
 
   const { data, error } = await ctx.supabase.storage
     .from('issue-attachments')
-    .createSignedUrl(path, 3600);
+    .createSignedUrl(path, 300);
 
   if (error || !data) {
     return NextResponse.json(

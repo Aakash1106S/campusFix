@@ -10,7 +10,8 @@ import {
   MapPin,
   AlertCircle,
 } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getAuthenticatedContext, getTenantAuthenticatedContext } from '@/lib/supabase/server';
+import { OrganisationSelector } from '@/components/student/organisation-selector';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -27,15 +28,20 @@ export default async function StudentDashboardPage({
 }) {
   const ctx = await getAuthenticatedContext();
   if (!ctx) {
-    redirect('/login');
+    redirect('/student/login');
   }
+  const tenant = await getTenantAuthenticatedContext();
+  if (!tenant) return <OrganisationSelector />;
 
   const resolvedParams = await searchParams;
-  const { data: issues } = await ctx.supabase
-    .from('issues')
-    .select('*')
-    .eq('reporter_id', ctx.userId)
-    .order('created_at', { ascending: false });
+  const [{ data: issues }, { data: contacts }] = await Promise.all([
+    ctx.supabase.from('issues').select('*')
+      .eq('reporter_id', ctx.userId)
+      .eq('organisation_id', tenant.organisation.organisationId)
+      .order('created_at', { ascending: false }),
+    ctx.supabase.rpc('get_organisation_contact', { p_organisation_id: tenant.organisation.organisationId }),
+  ]);
+  const contact = contacts?.[0];
 
   const allIssues = issues ?? [];
   const totalCount = allIssues.length;
@@ -49,6 +55,13 @@ export default async function StudentDashboardPage({
 
   return (
     <div className="space-y-6">
+      <OrganisationSelector currentName={tenant.organisation.name} />
+
+      {(contact?.contact_email || contact?.contact_phone) && <aside className="rounded-xl border border-civic-border bg-white p-4 text-sm text-civic-subtle" aria-label="Organisation contact">
+        <p className="font-semibold text-civic-heavy">Organisation contact</p>
+        {contact.contact_email && <p>{contact.contact_email}</p>}
+        {contact.contact_phone && <p>{contact.contact_phone}</p>}
+      </aside>}
       {resolvedParams.error === 'admin_only' && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-center gap-2.5">
           <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />

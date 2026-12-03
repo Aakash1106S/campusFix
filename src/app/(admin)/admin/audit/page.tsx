@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Lock } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { formatDateTime } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { TicketNumber } from '@/components/shared/ticket-number';
@@ -10,9 +10,9 @@ import { AuditExportButton } from '@/components/admin/audit-export-button';
 import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminAuditPage() {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const { data: logs } = await ctx.supabase
@@ -24,6 +24,7 @@ export default async function AdminAuditPage() {
       author:profiles!issue_updates_author_id_fkey(id, full_name, role)
     `
     )
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('created_at', { ascending: false })
     .limit(200);
 

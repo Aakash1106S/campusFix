@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 
 const duplicateDecisionSchema = z.object({
   status: z.enum(['CONFIRMED', 'DISMISSED']),
@@ -10,11 +10,11 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -40,6 +40,7 @@ export async function PATCH(
       updated_at: new Date().toISOString(),
     })
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .select('*')
     .single();
 

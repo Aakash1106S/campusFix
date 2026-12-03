@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, MapPin, Wrench, Clock, CheckCircle2 } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { isReopenEligible } from '@/lib/workflow';
 import { formatDateTime } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -19,9 +19,9 @@ export default async function StudentIssueDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
-    redirect('/login');
+    redirect('/student/login');
   }
 
   const { id } = await params;
@@ -30,6 +30,8 @@ export default async function StudentIssueDetailPage({
     .from('issues')
     .select('*')
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
+    .eq('reporter_id', ctx.userId)
     .single();
 
   if (error || !issue) {
@@ -49,7 +51,7 @@ export default async function StudentIssueDetailPage({
       (paths ?? []).map(async (p) => {
         const { data } = await ctx.supabase.storage
           .from('issue-attachments')
-          .createSignedUrl(p, 3600);
+          .createSignedUrl(p, 300);
         return data?.signedUrl ? { path: p, url: data.signedUrl } : null;
       })
     );

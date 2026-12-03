@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 
 export async function GET() {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -23,6 +23,7 @@ export async function GET() {
       )
     `
     )
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('created_at', { ascending: false });
 
   if (error) {

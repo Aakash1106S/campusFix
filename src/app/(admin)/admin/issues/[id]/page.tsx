@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft, MapPin, Clock } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { formatDateTime } from '@/lib/utils';
 import { TicketNumber } from '@/components/shared/ticket-number';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -23,9 +23,9 @@ export default async function AdminIssueDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const { id } = await params;
@@ -35,33 +35,45 @@ export default async function AdminIssueDetailPage({
       ctx.supabase
         .from('issues')
         .select(
-          '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email, student_id_number, phone_number)'
+          '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email, phone_number)'
         )
         .eq('id', id)
+        .eq('organisation_id', ctx.organisation.organisationId)
         .single(),
       ctx.supabase
         .from('issue_updates')
         .select('*, author:profiles!issue_updates_author_id_fkey(id, full_name, role)')
         .eq('issue_id', id)
+        .eq('organisation_id', ctx.organisation.organisationId)
         .order('created_at', { ascending: true }),
       ctx.supabase
         .from('assignments')
         .select('*')
         .eq('issue_id', id)
+        .eq('organisation_id', ctx.organisation.organisationId)
         .order('assigned_at', { ascending: false }),
-      ctx.supabase.from('categories').select('*').order('sort_order', { ascending: true }),
+      ctx.supabase.from('categories').select('*').eq('organisation_id', ctx.organisation.organisationId).order('sort_order', { ascending: true }),
     ]);
 
   if (!issue) {
     notFound();
   }
 
+  const { data: memberDetails } = await ctx.supabase.rpc('get_organisation_member_details', {
+    p_organisation_id: ctx.organisation.organisationId,
+    p_user_id: issue.reporter_id,
+  });
+  const tenantIssue = {
+    ...issue,
+    reporter: issue.reporter ? { ...issue.reporter, student_id_number: memberDetails?.[0]?.student_id_number ?? null } : null,
+  };
+
   const resolvePhotos = async (paths: string[]) => {
     const items = await Promise.all(
       (paths ?? []).map(async (p) => {
         const { data } = await ctx.supabase.storage
           .from('issue-attachments')
-          .createSignedUrl(p, 3600);
+          .createSignedUrl(p, 300);
         return data?.signedUrl ? { path: p, url: data.signedUrl } : null;
       })
     );
@@ -110,7 +122,7 @@ export default async function AdminIssueDetailPage({
       </div>
 
       <AdminIssueManager
-        issue={issue as IssueItem}
+        issue={tenantIssue as IssueItem}
         categories={(categories ?? []) as CategoryRecord[]}
         updates={(updates ?? []) as IssueUpdate[]}
         assignments={(assignments ?? []) as IssueAssignment[]}

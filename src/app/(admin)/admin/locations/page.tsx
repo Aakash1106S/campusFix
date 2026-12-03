@@ -1,19 +1,20 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { LocationsManager } from '@/components/admin/locations-manager';
 import type { CampusLocation } from '@/types/app.types';
 import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminLocationsPage() {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const { data: locations } = await ctx.supabase
     .from('campus_locations')
     .select('*')
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('zone', { ascending: true })
     .order('building', { ascending: true })
     .order('floor', { ascending: true });
@@ -23,9 +24,9 @@ export default async function AdminLocationsPage() {
       <PageHeader
         eyebrow="Campus directory"
         title="Campus Location Directory"
-        description="Manage Kalvium campus zones, buildings, floors, and rooms available during complaint submission."
+        description="Manage campus zones, buildings, floors, and rooms available during complaint submission."
       />
-      <LocationsManager initialLocations={(locations ?? []) as CampusLocation[]} />
+      <LocationsManager initialLocations={(locations ?? []) as CampusLocation[]} organisationSlug={ctx.organisation.slug} />
     </div>
   );
 }

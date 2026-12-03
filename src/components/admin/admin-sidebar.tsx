@@ -13,6 +13,7 @@ import {
   BarChart3,
   History,
   Users,
+  Settings,
   Menu,
   X,
 } from 'lucide-react';
@@ -26,7 +27,8 @@ const ADMIN_NAV = [
   { href: '/admin/locations', label: 'Campus Locations', icon: MapPinned },
   { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { href: '/admin/audit', label: 'Audit Ledger', icon: History },
-  { href: '/admin/users', label: 'User Accounts', icon: Users },
+  { href: '/admin/users', label: 'Members', icon: Users },
+  { href: '/admin/settings', label: 'Organisation Settings', icon: Settings },
 ];
 
 export function AdminSidebar() {

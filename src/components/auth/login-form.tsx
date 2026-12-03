@@ -7,12 +7,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Lock, Mail, AlertCircle, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
-import { createClient } from '@/lib/supabase/client';
+import { getSafeAuthRedirect } from '@/lib/auth/redirects';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 interface LoginFormProps {
   supabaseConfigured: boolean;
+  portal: 'STUDENT' | 'ADMIN';
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -21,15 +22,19 @@ const ERROR_MESSAGES: Record<string, string> = {
   verification_failed: 'Email verification link expired or invalid. Please request a new verification or sign in again.',
   missing_verification_code: 'Invalid verification callback request.',
   session_unavailable: 'Could not establish session after verification. Please sign in.',
+  profile_unavailable: 'The account profile could not be verified. Contact campus administration.',
   account_disabled: 'This account has been deactivated by a campus administrator.',
+  admin_only: 'This account does not have administrator access.',
 };
 
-export function LoginForm({ supabaseConfigured }: LoginFormProps) {
+export function LoginForm({ supabaseConfigured, portal }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextParam = searchParams.get('next');
   const urlError = searchParams.get('error');
   const verifiedParam = searchParams.get('verified');
+  const resetParam = searchParams.get('reset');
+  const inviteParam = searchParams.get('invite');
 
   const [serverError, setServerError] = useState<string | null>(
     urlError ? ERROR_MESSAGES[urlError] || 'Authentication error occurred.' : null
@@ -52,55 +57,24 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
       return;
     }
 
-    const supabase = createClient();
-    if (!supabase) {
-      setServerError(ERROR_MESSAGES.setup_required);
-      return;
-    }
-
     setSubmitting(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: values.email,
-        password: values.password,
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...values, portal }),
       });
-
-      if (error || !data.user) {
-        setServerError(error?.message || 'Invalid email or password.');
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setServerError(result.error || 'Unable to sign in. Please try again.');
         setSubmitting(false);
         return;
       }
 
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('role, is_active')
-        .eq('id', data.user.id)
-        .single();
-
-      if (profileError || !profile) {
-        setServerError('User profile record not found. Contact campus administration.');
-        setSubmitting(false);
-        return;
-      }
-
-      if (!profile.is_active) {
-        await supabase.auth.signOut();
-        setServerError(ERROR_MESSAGES.account_disabled);
-        setSubmitting(false);
-        return;
-      }
-
-      if (nextParam && nextParam.startsWith('/')) {
-        if (nextParam.startsWith('/admin') && profile.role !== 'ADMIN') {
-          router.push('/dashboard');
-        } else {
-          router.push(nextParam);
-        }
-      } else {
-        router.push(profile.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard');
-      }
+      router.push(getSafeAuthRedirect(portal, nextParam));
       router.refresh();
-    } catch {
+    } catch (error) {
+      console.error('Authentication request failed:', error);
       setServerError('Unexpected network error during sign-in. Please try again.');
       setSubmitting(false);
     }
@@ -109,18 +83,22 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
   return (
     <div className="w-full max-w-[440px] space-y-6 rounded-[28px] border border-civic-border bg-white p-6 shadow-[0_24px_70px_-45px_rgba(15,47,99,0.38)] sm:p-9">
       <div className="space-y-2">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-civic-heavy lg:hidden">
+        <Link href="/" className="inline-flex items-center gap-2.5 text-civic-heavy">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-civic-blue text-white">
             <Building2 className="h-4 w-4" />
           </div>
           <span className="text-lg font-bold tracking-tight">CampusFix</span>
         </Link>
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-civic-blue">Welcome back</p>
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-civic-blue">
+          {portal === 'ADMIN' ? 'Administrator portal' : 'Student portal'}
+        </p>
         <h1 className="text-3xl font-medium tracking-[-0.055em] text-civic-heavy">
-          Sign in to CampusFix
+          {portal === 'ADMIN' ? 'Administrator sign in' : 'Sign in to CampusFix'}
         </h1>
         <p className="text-sm leading-6 text-civic-subtle">
-          Access your reports, updates and campus operations.
+          {portal === 'ADMIN'
+            ? 'Secure access for authorized campus administrators.'
+            : 'Access your reports, updates and campus services.'}
         </p>
       </div>
 
@@ -140,6 +118,20 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900 flex items-start gap-2.5">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
           <span>Your email has been verified. You may now sign in.</span>
+        </div>
+      )}
+
+      {resetParam === '1' && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <span>Your password has been updated. Sign in with your new password.</span>
+        </div>
+      )}
+
+      {portal === 'ADMIN' && inviteParam === 'accepted' && (
+        <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+          <span>Your administrator account is ready. Sign in with your new password.</span>
         </div>
       )}
 
@@ -214,11 +206,35 @@ export function LoginForm({ supabaseConfigured }: LoginFormProps) {
         </Button>
       </form>
 
-      <div className="border-t border-civic-border pt-5 text-center text-sm text-civic-subtle">
-        New to CampusFix?{' '}
-        <Link href="/register" className="font-semibold text-civic-blue hover:underline">
-          Create a student account
+      <div className="text-center text-sm">
+        <Link
+          href={`/forgot-password?portal=${portal === 'ADMIN' ? 'admin' : 'student'}`}
+          className="font-semibold text-civic-blue hover:underline"
+        >
+          Forgot your password?
         </Link>
+      </div>
+
+      <div className="border-t border-civic-border pt-5 text-center text-sm text-civic-subtle">
+        {portal === 'ADMIN' ? (
+          <>
+            Not an administrator?{' '}
+            <Link href="/student/login" className="font-semibold text-civic-blue hover:underline">
+              Go to the student portal
+            </Link>
+          </>
+        ) : (
+          <>
+            New to CampusFix?{' '}
+            <Link href="/student/register" className="font-semibold text-civic-blue hover:underline">
+              Create a student account
+            </Link>
+            <span className="mx-2 text-civic-border">·</span>
+            <Link href="/admin/login" className="font-semibold text-civic-blue hover:underline">
+              Administrator portal
+            </Link>
+          </>
+        )}
       </div>
     </div>
   );

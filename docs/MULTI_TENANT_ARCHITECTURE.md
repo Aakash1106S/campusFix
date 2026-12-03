@@ -1,0 +1,11 @@
+# Multi-tenant architecture
+
+The multi-organisation implementation is a local draft. Do not deploy or enable public onboarding until the outstanding checks in [the checkpoint](COMBINED_PHASE3_PHASE4_CHECKPOINT.md) are complete.
+
+Supabase Auth supplies global identities. Each identity can hold memberships in multiple organisations; a membership has an organisation-scoped `STUDENT` or `ORG_ADMIN` role and status. Platform owners are a separate control-plane capability, not a third application role or automatic permission to read tenant complaints. Kalvium is seeded as the first organisation and existing eligible legacy identities and operational records are mapped to it by the backfill. The seed does not create platform owners or automatically activate a pending organisation.
+
+The server treats the HTTP-only organisation cookie as an untrusted selector and resolves it against active membership and organisation status. Student and administrator pages, complaint and catalog APIs, membership operations, and tenant settings use that context. RLS and database functions enforce access independently of the selector. Organisations own their own categories, locations, complaint records, child history, settings, and yearly ticket counters. Composite relationships and triggers enforce parent ownership for operational records.
+
+Organisation applications, platform review, first and additional administrator invitations, and approval-based student membership requests are implemented in the local draft. Invitation acceptance requires a verified matching identity and consumes a hashed token. Administrators can enable student requests and approve them; restricted is the default. See [organisation onboarding](ORGANISATION_ONBOARDING.md).
+
+New complaint uploads use private tenant-prefixed object paths. Legacy paths retain restricted read compatibility, and draft per-issue copy and rollback tooling is documented in [deployment guidance](DEPLOYMENT.md). Gemini is server-side, advisory, opt-in per organisation, and uses tenant-scoped categories and duplicate candidates. Organisation switching reloads client state. Local tests cover these flows, but they do not establish the complete security matrix, hosted migration compatibility or production readiness.

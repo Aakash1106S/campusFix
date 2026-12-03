@@ -10,9 +10,10 @@ import type { CampusLocation } from '@/types/app.types';
 
 interface LocationsManagerProps {
   initialLocations: CampusLocation[];
+  organisationSlug: string;
 }
 
-export function LocationsManager({ initialLocations }: LocationsManagerProps) {
+export function LocationsManager({ initialLocations, organisationSlug }: LocationsManagerProps) {
   const router = useRouter();
   const [locations, setLocations] = useState<CampusLocation[]>(initialLocations);
   const [zone, setZone] = useState('');
@@ -32,6 +33,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          organisationSlug,
           zone: zone.trim(),
           building: building.trim(),
           floor: floor.trim(),
@@ -117,7 +119,7 @@ export function LocationsManager({ initialLocations }: LocationsManagerProps) {
         <CardHeader className="border-b border-civic-border">
           <CardTitle className="text-base">Add Campus Location</CardTitle>
           <CardDescription>
-            Register zones, buildings, floors, and rooms for the Kalvium student issue picker.
+            Register zones, buildings, floors, and rooms for your organisation&apos;s issue picker.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5">

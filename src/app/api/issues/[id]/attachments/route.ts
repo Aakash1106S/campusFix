@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 
 const attachSchema = z.object({
   photo_urls: z.array(z.string().min(1)).max(3),
@@ -10,7 +10,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -33,6 +33,7 @@ export async function POST(
     .from('issues')
     .select('id, reporter_id, status')
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .single();
 
   if (issueError || !issue) {
@@ -48,10 +49,11 @@ export async function POST(
     );
   }
 
-  const expectedPrefix = `issues/${id}/`;
+  const expectedPrefixes = [`organisations/${ctx.organisation.organisationId}/issues/${id}/`, `issues/${id}/`];
   const validPaths = parsed.data.photo_urls.every((p) => {
-    if (!p.startsWith(expectedPrefix)) return false;
-    const fileSegment = p.slice(expectedPrefix.length);
+    const prefix = expectedPrefixes.find(item => p.startsWith(item));
+    if (!prefix) return false;
+    const fileSegment = p.slice(prefix.length);
     return /^[A-Za-z0-9._-]+$/.test(fileSegment) && !fileSegment.includes('..');
   });
   if (!validPaths) {
@@ -62,6 +64,7 @@ export async function POST(
     .from('issues')
     .update({ photo_urls: parsed.data.photo_urls })
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .select('*')
     .single();
 

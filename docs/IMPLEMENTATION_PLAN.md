@@ -76,7 +76,7 @@ flowchart TD
   - Configure `@supabase/ssr` server and browser client utilities (`src/lib/supabase/*`).
   - Student registration and onboarding page (`src/app/(auth)/register/page.tsx`).
   - Login page supporting institutional credentials (`src/app/(auth)/login/page.tsx`).
-  - Secure Admin Provisioning: Administrator accounts provisioned through a controlled CLI script or seed with service-role security.
+  - Secure Admin Provisioning: Bootstrap the first administrator through the controlled operator process; provision subsequent administrators through server-verified, invitation-only workflows.
   - Edge Middleware (`src/middleware.ts`) enforcing session refresh and route guards (`/admin/*` strictly for `ADMIN`, `/student/*` for authenticated users).
 - **Verification Gate:**
   - New user signups automatically default to role `STUDENT`.

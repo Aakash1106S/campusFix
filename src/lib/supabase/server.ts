@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import type { Database } from '@/types/database.types';
 import type { UserProfile } from '@/types/app.types';
 import { getSupabasePublicConfig } from '@/lib/env';
+import { resolveOrganisationContext } from '@/lib/auth/organisation-context';
 
 export async function createClient(): Promise<SupabaseClient<Database> | null> {
   const config = getSupabasePublicConfig();
@@ -59,7 +60,7 @@ export async function getAuthenticatedContext(): Promise<AuthSessionContext | nu
 
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
-    .select('*')
+    .select('id, email, full_name, role, is_active, phone_number, avatar_url, created_at, updated_at')
     .eq('id', user.id)
     .single();
 
@@ -71,6 +72,15 @@ export async function getAuthenticatedContext(): Promise<AuthSessionContext | nu
     supabase,
     userId: user.id,
     email: user.email ?? profile.email,
-    profile: profile as UserProfile,
+    profile: { ...profile, student_id_number: null, department: null } as UserProfile,
   };
+}
+
+export async function getTenantAuthenticatedContext() {
+  const context = await getAuthenticatedContext();
+  if (!context) return null;
+  const slug = (await cookies()).get('campusfix-organisation')?.value;
+  if (!slug) return null;
+  const organisation = await resolveOrganisationContext(context.supabase, slug);
+  return organisation.status === 'active' ? { ...context, organisation } : null;
 }

@@ -38,19 +38,20 @@ See `docs/PRODUCTION_RECOVERY_EXECUTION_PLAN.md`, `docs/TESTING.md`, and `supaba
 - [ ] Set minimum password length to **8** characters (matches Zod `registerSchema`).
 - [ ] Keep registration open to any valid email (no domain allowlist blocking student signups).
 - [ ] Set **Site URL** to production URL (or `http://localhost:3000` for staging verification).
-- [ ] Add **Redirect URLs**: `https://<production-domain>/auth/callback` (and `http://localhost:3000/auth/callback` for dev).
+- [ ] Add **Redirect URLs**: `/auth/callback` and `/admin/register` for each environment in use (including local `http://localhost:3000`).
 - [ ] Inspect **Supabase Security Advisor** and confirm zero un-RLS'd `public` tables and zero `function_search_path_mutable` warnings.
 
 ## Phase C — Initial Administrator Provisioning
-- [ ] Run `node scripts/provision-admin.mjs --email <admin-email> --password "<strong-password>" --name "<director-name>"` after all migrations complete.
-- [ ] Confirm in Supabase Table Editor that the provisioned profile has `role = 'ADMIN'` and `is_active = TRUE`.
+- [ ] Create and verify the first user's Supabase Auth account and active `STUDENT` profile.
+- [ ] Run the local, Git-ignored one-time bootstrap script using the secure procedure in `docs/ADMIN_PROVISIONING.md`; delete the script after verifying the resulting ADMIN profile.
+- [ ] Use **Admin → User Account Administration → Invite an administrator** for additional administrator accounts. Invitation migration 10 must be reviewed and approved before applying.
 
-## Phase D — Environment & Vercel Configuration
+## Phase D — Environment & Netlify Configuration
 - [ ] Verify `.gitignore` excludes `.env.local` and no secrets exist in git history.
-- [ ] Set all 5 environment variables in Vercel Project Settings (Production & Preview):
+- [ ] Set all 5 environment variables in Netlify Site Configuration (Production, Deploy Previews, and Branch Deploys as appropriate):
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-  - `SUPABASE_SERVICE_ROLE_KEY` (Server-only, never `NEXT_PUBLIC_*`)
+  - `SUPABASE_SERVICE_ROLE_KEY` (Server-only, never `NEXT_PUBLIC_*`; do not retain bootstrap key in a shell/session longer than needed)
   - `GEMINI_API_KEY` (Server-only, never `NEXT_PUBLIC_*`)
   - `NEXT_PUBLIC_APP_URL` (`https://<production-domain>`)
 
