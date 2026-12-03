@@ -457,7 +457,7 @@ export default function LandingPage() {
         </section>
 
         <section className="bg-[#0f2f63] px-5 py-16 text-white sm:px-8 sm:py-20">
-          <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:flex-wrap md:items-end md:justify-between">
             <div className="max-w-2xl">
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#9ec2ff]">
                 Your campus. Better connected.
@@ -466,13 +466,27 @@ export default function LandingPage() {
                 See something that needs attention?
               </h2>
             </div>
-            <Link
-              href="/student/register"
-              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-white px-6 text-sm font-medium text-[#0f2f63] transition-all hover:-translate-y-0.5 hover:bg-blue-50"
-            >
-              Create a student account
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:max-w-[500px] md:justify-end">
+              <Link
+                href="/student/register"
+                className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-white px-6 text-sm font-medium text-[#0f2f63] transition-all hover:-translate-y-0.5 hover:bg-blue-50"
+              >
+                Create a student account
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/admin/login"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full border border-white/35 px-6 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              >
+                Administrator sign in
+              </Link>
+              <Link
+                href="/register-organisation"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-full border border-white/35 px-6 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              >
+                Register your organisation
+              </Link>
+            </div>
           </div>
         </section>
       </main>

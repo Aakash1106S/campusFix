@@ -9,6 +9,11 @@ test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
     await expect(page.getByRole('heading', { name: /Make room/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /Student sign in/i }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Administrator sign in/i }).first()).toBeVisible();
+    const closingCta = page.locator('section').filter({
+      has: page.getByRole('heading', { name: /See something that needs attention/i }),
+    });
+    await expect(closingCta.getByRole('link', { name: /Administrator sign in/i })).toHaveAttribute('href', '/admin/login');
+    await expect(closingCta.getByRole('link', { name: /Register your organisation/i })).toHaveAttribute('href', '/register-organisation');
     await expect(page.getByRole('heading', { name: /Student Portal/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Administrator Portal/i })).toBeVisible();
     expect(errors).toEqual([]);
