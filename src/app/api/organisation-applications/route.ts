@@ -32,14 +32,20 @@ export async function POST(request: NextRequest) {
     }, { status: 400 });
   }
   const supabase = await createClient();
-  if (!supabase) return NextResponse.json({ error: 'Application service unavailable.' }, { status: 503 });
+  if (!supabase) {
+    console.error('[organisation-applications] Supabase public configuration is unavailable.');
+    return NextResponse.json({ error: 'Application service unavailable.' }, { status: 503 });
+  }
   const value = parsed.data;
   const { data, error } = await supabase.rpc('submit_organisation_application', {
     p_name: value.name, p_slug: value.slug, p_type: value.organisationType,
     p_applicant_email: value.applicantEmail, p_admin_email: value.administratorEmail,
     p_details: { contact_name: value.contactName, contact_designation: value.contactDesignation, contact_phone: value.contactPhone, administrator_name: value.administratorName, estimated_size: value.estimatedSize, city: value.city, region: value.region, country: value.country, website: value.website, notes: value.notes },
   });
-  if (error) return NextResponse.json({ error: 'Application service unavailable.' }, { status: 503 });
+  if (error) {
+    console.error('[organisation-applications] Supabase RPC failed.', { code: error.code || 'unknown' });
+    return NextResponse.json({ error: 'Application service unavailable.' }, { status: 503 });
+  }
   if (data === 'RATE_LIMITED') return NextResponse.json({ error: 'Too many applications. Please try again later.' }, { status: 429 });
   return NextResponse.json({ message: 'Your application has been received for review.' }, { status: 202 });
 }
