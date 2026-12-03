@@ -1,5 +1,20 @@
 # CampusFix Supabase Migrations
 
+## Multi-tenant drafts — local validation only
+
+The repository also contains tenant migrations `20261203000001` through
+`20261203000013`. They are a coordinated, incomplete application/database
+cutover and are not approved for deployment. Migrations 09–12 introduce
+tenant-aware issue lifecycle and membership management, private tenant-prefixed
+attachment paths, organisation settings, and opt-in student approval requests. Migration 09 refuses to proceed
+if historical operational rows have unknown ownership; it does not guess or
+delete them. Legacy global administrator invitation RPC grants are revoked
+before a tenant invitation replacement is available.
+
+See [the continuation checkpoint](../../docs/COMBINED_PHASE3_PHASE4_CHECKPOINT.md)
+for exact local test results and remaining migration-compatibility work. Do not
+interpret the legacy baseline instructions below as a production migration plan.
+
 This directory contains the versioned schema, authorization, lifecycle, storage, and recovery
 migrations. The canonical chronological order is:
 
@@ -12,10 +27,12 @@ migrations. The canonical chronological order is:
 7. `20261202000001_trigger_security_hardening.sql` — Hardens trusted-context checks, issue-field integrity, lifecycle logging, and function privileges.
 8. `20261202000002_production_authorization_and_retention.sql` — Tightens verified/active-user RLS and lifecycle/notification controls; adds issue and profile-security archives, private attachment-path rules, shared rate limits, and least-privilege function grants.
 9. `20261202000003_campusfix_schema_recovery.sql` — Validates a partially initialized baseline and restores missing account, catalog, lifecycle, audit, retention, rate-limit, storage, policy, and grant structures.
+10. `20261202000004_admin_invitations.sql` — Draft invitation-only administrator provisioning, with hashed single-use tokens and server-side acceptance. Prepared for review only; not applied.
 
 ## Fresh local or disposable database
 
-Use the complete sequence 01-09 for a fresh local/disposable database. The local Supabase
+Use the complete sequence 01-10 for a fresh local/disposable database only after reviewing the
+draft invitation migration. The local Supabase
 `db reset` workflow applies the migrations in chronological order and resets that local
 database; use it only when the local database is disposable. Afterward, run
 `supabase/diagnostics/verify_campusfix_recovery.sql`.
@@ -48,7 +65,7 @@ used here. A successful local result is evidence about the local database only.
 
 ## Existing hosted database: recovery is not a fresh install
 
-Do not treat the list above as an instruction to replay all nine files against an existing
+Do not treat the list above as an instruction to replay all ten files against an existing
 hosted database. Inspect its actual schema and migration history first, take and validate a
 backup, review the exact proposed SQL against that state, and obtain explicit production
 approval before any recovery.
@@ -56,7 +73,9 @@ approval before any recovery.
 Migration 08 is a forward corrective migration whose header requires migrations 01-07 to be
 present. Migration 09 is a compatibility/recovery migration for a confirmed partially
 initialized schema. It validates expected baseline objects and rebuilds application policies;
-it does not replay migrations 01-08. **Do not blindly replay Migration 09 against an existing
+it does not replay migrations 01-08. Migration 10 adds administrator invitation state and
+requires explicit review/approval before application. **Do not blindly replay Migration 09 or
+apply Migration 10 against an existing
 production database.** Determine from inspection whether its preconditions and effects are
 appropriate for that database. The historical `supabase/diagnostics/production_preflight.sql`
 covers only its earlier Migration 01-06 scope and is insufficient for current production

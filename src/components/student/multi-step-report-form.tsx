@@ -24,6 +24,7 @@ import { TicketNumber } from '@/components/shared/ticket-number';
 import type { CampusLocation, CategoryRecord, IssuePriority } from '@/types/app.types';
 
 interface MultiStepReportFormProps {
+  organisationSlug: string;
   categories: CategoryRecord[];
   locations: CampusLocation[];
 }
@@ -39,13 +40,14 @@ const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 export function MultiStepReportForm({
+  organisationSlug,
   categories,
   locations,
 }: MultiStepReportFormProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState(categories[0]?.code || 'OTHER');
+  const [category, setCategory] = useState(categories[0]?.code || '');
   const [priority, setPriority] = useState<IssuePriority>('MEDIUM');
 
   const zones = useMemo(
@@ -94,6 +96,7 @@ export function MultiStepReportForm({
   const [pendingFiles, setPendingFiles] = useState<PendingFile[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [attachmentWarning, setAttachmentWarning] = useState<string | null>(null);
   const [submittedIssue, setSubmittedIssue] = useState<{
     id: string;
     ticket_number: string;
@@ -212,6 +215,7 @@ export function MultiStepReportForm({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          organisation_slug: organisationSlug,
           title: title.trim(),
           description: description.trim(),
           category,
@@ -238,6 +242,7 @@ export function MultiStepReportForm({
 
       // Upload attached private photos directly to private Supabase Storage bucket
       if (pendingFiles.length > 0) {
+        try {
         const supabase = createClient();
         const uploadedPaths: string[] = [];
 
@@ -270,12 +275,17 @@ export function MultiStepReportForm({
           }
 
           if (uploadedPaths.length > 0) {
-            await fetch(`/api/issues/${createdIssue.id}/attachments`, {
+            const attachResponse = await fetch(`/api/issues/${createdIssue.id}/attachments`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ photo_urls: uploadedPaths }),
             });
+            if (!attachResponse.ok) throw new Error('Attachment references were not saved');
           }
+        }
+        if (uploadedPaths.length !== pendingFiles.length) throw new Error('One or more photos could not be uploaded');
+        } catch {
+          setAttachmentWarning('Your report was submitted, but some photos could not be attached. Contact your administrator with the ticket number.');
         }
       }
 
@@ -304,6 +314,8 @@ export function MultiStepReportForm({
           <div className="flex justify-center">
             <TicketNumber value={submittedIssue.ticket_number} size="lg" />
           </div>
+
+          {attachmentWarning && <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{attachmentWarning}</p>}
 
           <div className="rounded-lg border border-civic-border bg-slate-50 p-3 text-xs text-civic-subtle">
             Triage status:{' '}

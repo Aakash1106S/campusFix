@@ -1,19 +1,20 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AnalyticsCharts } from '@/components/admin/analytics-charts';
 import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminAnalyticsPage() {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const { data: issues } = await ctx.supabase
     .from('issues')
     .select('id, category, building, status, priority, created_at, resolved_at')
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('created_at', { ascending: true });
 
   const rows = issues ?? [];

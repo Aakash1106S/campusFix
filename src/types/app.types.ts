@@ -43,6 +43,21 @@ export type NotificationType =
   | 'REOPENED'
   | 'SYSTEM';
 
+export type AdminInvitationStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED';
+
+export interface AdminInvitation {
+  id: string;
+  email: string;
+  full_name: string;
+  invited_by: string;
+  auth_user_id: string | null;
+  status: AdminInvitationStatus;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+}
+
 export interface UserProfile {
   id: string;
   email: string;
@@ -55,10 +70,12 @@ export interface UserProfile {
   avatar_url?: string | null;
   created_at: string;
   updated_at: string;
+  membership_status?: string;
 }
 
 export interface CategoryRecord {
   id: string;
+  organisation_id?: string | null;
   code: string;
   name: string;
   description?: string | null;
@@ -72,6 +89,7 @@ export interface CategoryRecord {
 
 export interface CampusLocation {
   id: string;
+  organisation_id?: string | null;
   zone: string;
   building: string;
   floor: string;
@@ -84,6 +102,7 @@ export interface CampusLocation {
 
 export interface IssueItem {
   id: string;
+  organisation_id?: string | null;
   ticket_number: string;
   reporter_id: string;
   title: string;
@@ -110,11 +129,12 @@ export interface IssueItem {
   reopened_reason?: string | null;
   created_at: string;
   updated_at: string;
-  reporter?: UserProfile;
+  reporter?: (Pick<UserProfile, 'id' | 'full_name'> & Partial<UserProfile>) | null;
 }
 
 export interface IssueAssignment {
   id: string;
+  organisation_id?: string | null;
   issue_id: string;
   department: string;
   assigned_person_name?: string | null;
@@ -126,6 +146,7 @@ export interface IssueAssignment {
 
 export interface IssueUpdate {
   id: string;
+  organisation_id?: string | null;
   issue_id: string;
   author_id: string | null;
   previous_status?: IssueStatus | null;
@@ -136,11 +157,12 @@ export interface IssueUpdate {
   attachment_urls: string[];
   actor_context?: 'USER' | 'SYSTEM_SERVICE';
   created_at: string;
-  author?: UserProfile;
+  author?: (Pick<UserProfile, 'id' | 'full_name'> & Partial<UserProfile>) | null;
 }
 
 export interface AppNotification {
   id: string;
+  organisation_id?: string | null;
   user_id: string;
   issue_id?: string | null;
   title: string;

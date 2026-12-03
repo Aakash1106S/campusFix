@@ -23,10 +23,11 @@ export interface TriageResult {
 }
 
 const DEFAULT_MODEL = 'gemini-2.5-flash';
+const GEMINI_TIMEOUT_MS = 20_000;
 
 export async function runAdvisoryTriage(input: TriageInput): Promise<TriageResult> {
   const apiKey = getGeminiApiKey();
-  if (!apiKey) {
+  if (!apiKey || input.availableCategories.length === 0) {
     return { aiStatus: 'UNAVAILABLE', suggestion: null };
   }
 
@@ -38,7 +39,7 @@ export async function runAdvisoryTriage(input: TriageInput): Promise<TriageResul
       .join('\n');
 
     const prompt = [
-      'You are an advisory campus infrastructure triage assistant for Kalvium CampusFix.',
+      'You are an advisory campus infrastructure triage assistant for CampusFix.',
       'Analyze the student complaint below and provide structured recommendations for a human administrator.',
       'Never invent facts. Base priority strictly on safety hazard, learning disruption, and urgency.',
       '',
@@ -57,6 +58,7 @@ export async function runAdvisoryTriage(input: TriageInput): Promise<TriageResul
       model: DEFAULT_MODEL,
       contents: prompt,
       config: {
+        abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -105,17 +107,15 @@ export async function runAdvisoryTriage(input: TriageInput): Promise<TriageResul
 
     // Ensure suggested_category belongs to active DB categories
     const normalizedCat = parsed.data.suggested_category.toUpperCase();
-    const validCat = categoryCodes.includes(normalizedCat)
-      ? normalizedCat
-      : categoryCodes.includes('OTHER')
-        ? 'OTHER'
-        : categoryCodes[0] ?? 'OTHER';
+    if (!categoryCodes.includes(normalizedCat)) {
+      return { aiStatus: 'UNAVAILABLE', suggestion: null };
+    }
 
     return {
       aiStatus: 'COMPLETED',
       suggestion: {
         ...parsed.data,
-        suggested_category: validCat,
+        suggested_category: normalizedCat,
       },
     };
   } catch {
@@ -145,8 +145,8 @@ export async function detectDuplicateCandidate(
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const candidateLines = openCandidates
-      .slice(0, 12)
+    const submittedCandidates = openCandidates.slice(0, 12);
+    const candidateLines = submittedCandidates
       .map(
         (c) =>
           `- ID=${c.id} | Ticket=${c.ticket_number} | Loc=${c.building}/${c.floor}/${c.room_or_area} | Cat=${c.category} | Title=${c.title} | Desc=${c.description.slice(0, 140)}`
@@ -167,6 +167,7 @@ export async function detectDuplicateCandidate(
       model: DEFAULT_MODEL,
       contents: prompt,
       config: {
+        abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,
@@ -196,7 +197,7 @@ export async function detectDuplicateCandidate(
       return null;
     }
 
-    const exists = openCandidates.some((c) => c.id === parsed.data.primary_issue_id);
+    const exists = submittedCandidates.some((c) => c.id === parsed.data.primary_issue_id);
     if (!exists) return null;
 
     return parsed.data;

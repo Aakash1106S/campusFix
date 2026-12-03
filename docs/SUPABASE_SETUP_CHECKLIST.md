@@ -124,16 +124,17 @@ Configure the following in the **Supabase Dashboard** for your project:
    - **Site URL:** `http://localhost:3000` for local dev (update to production Vercel URL on deployment).
    - **Redirect URLs:** Add:
      - `http://localhost:3000/auth/callback`
-     - `https://<your-vercel-domain>/auth/callback` (before production go-live)
+     - `http://localhost:3000/admin/register`
+     - `https://<your-netlify-domain>/auth/callback` (before production go-live)
+     - `https://<your-netlify-domain>/admin/register` (before production go-live)
 3. **Database → SQL Execution:**
-   - For a fresh local/disposable database, apply migrations 01-09 in the chronological order listed in Section 1.
-   - For an existing hosted database, do not replay all nine migrations or blindly rerun migration 09. Inspect schema and migration history, take and validate a backup, test reviewed SQL on an isolated copy, and obtain explicit production approval first.
+   - For a fresh local/disposable database, apply migrations 01-10 in the chronological order listed in Section 1 only after reviewing draft migration 10.
+   - For an existing hosted database, do not replay all ten migrations or blindly rerun migration 09 or apply migration 10. Inspect schema and migration history, take and validate a backup, test reviewed SQL on an isolated copy, and obtain explicit production approval first.
    - After an approved recovery, run `supabase/diagnostics/verify_campusfix_recovery.sql` through `psql` with `ON_ERROR_STOP`; a successful local run is not production-safety evidence.
 4. **Provision First Administrator:**
-   - After migrations are applied, run the controlled CLI provisioning script (requires `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`):
-     ```bash
-     node scripts/provision-admin.mjs --email admin@kalvium.community --password "<strong-password>" --name "Kalvium Campus Director"
-     ```
+   - Create and verify the target Auth account and active `STUDENT` profile first.
+   - Follow the one-time secure bootstrap procedure in `docs/ADMIN_PROVISIONING.md`; it requires `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` as local environment variables. Delete the Git-ignored bootstrap script after verifying the first ADMIN profile.
+   - Use administrator invitations for subsequent admins after the reviewed invitation migration has been approved and applied.
 
 ---
 
@@ -142,7 +143,7 @@ Configure the following in the **Supabase Dashboard** for your project:
 - **`.env.local` Key Names Present (5/5 verified, values unprinted):**
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-  - `SUPABASE_SERVICE_ROLE_KEY` (strictly server-side: `src/lib/env.ts`, `src/lib/supabase/admin.ts`, `scripts/provision-admin.mjs`)
+  - `SUPABASE_SERVICE_ROLE_KEY` (strictly server-side: `src/lib/env.ts`, `src/lib/supabase/admin.ts`, one-time local bootstrap script)
   - `GEMINI_API_KEY` (strictly server-side: `src/lib/env.ts`, `src/lib/gemini/triage.ts`)
   - `NEXT_PUBLIC_APP_URL`
 - **Code Consistency:** All `process.env` reads in `src/` and `scripts/` match the five keys above (`src/lib/env.ts` also supports `NEXT_PUBLIC_SUPABASE_ANON_KEY` as a secondary fallback if needed).

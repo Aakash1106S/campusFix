@@ -10,9 +10,10 @@ import type { CategoryRecord } from '@/types/app.types';
 
 interface CategoriesManagerProps {
   initialCategories: CategoryRecord[];
+  organisationSlug: string;
 }
 
-export function CategoriesManager({ initialCategories }: CategoriesManagerProps) {
+export function CategoriesManager({ initialCategories, organisationSlug }: CategoriesManagerProps) {
   const router = useRouter();
   const [categories, setCategories] = useState<CategoryRecord[]>(initialCategories);
   const [code, setCode] = useState('');
@@ -38,6 +39,7 @@ export function CategoriesManager({ initialCategories }: CategoriesManagerProps)
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          organisationSlug,
           code: normalizedCode,
           name: name.trim(),
           description: description.trim() || null,

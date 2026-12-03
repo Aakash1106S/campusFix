@@ -1,6 +1,7 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getAuthenticatedContext, getTenantAuthenticatedContext } from '@/lib/supabase/server';
+import { OrganisationSelector } from '@/components/student/organisation-selector';
 import { AdminSidebar } from '@/components/admin/admin-sidebar';
 import { NotificationBell } from '@/components/shared/notification-bell';
 import { LogoutButton } from '@/components/shared/logout-button';
@@ -14,11 +15,10 @@ export default async function AdminLayout({
 }) {
   const ctx = await getAuthenticatedContext();
   if (!ctx) {
-    redirect('/login');
+    redirect('/admin/login');
   }
-  if (ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard?error=admin_only');
-  }
+  const tenant = await getTenantAuthenticatedContext();
+  if (!tenant || tenant.organisation.role !== 'ORG_ADMIN') redirect('/admin/select-organisation');
 
   return (
     <div className="min-h-screen bg-civic-canvas">
@@ -37,18 +37,18 @@ export default async function AdminLayout({
           </div>
 
           <div className="flex items-center gap-3">
-            <NotificationBell role="ADMIN" />
+            <NotificationBell role="ADMIN" organisationSlug={tenant.organisation.slug} />
             <div className="hidden sm:block text-right">
               <p className="max-w-32 truncate text-xs font-semibold leading-tight text-civic-heavy">
                 {ctx.profile.full_name}
               </p>
               <p className="text-[11px] font-semibold text-civic-blue">ADMIN</p>
             </div>
-            <LogoutButton variant="outline" />
+            <LogoutButton variant="outline" redirectTo="/admin/login" />
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 p-4 sm:p-6 xl:p-7 2xl:p-8">{children}</main>
+        <main className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 xl:p-7 2xl:p-8"><OrganisationSelector adminOnly currentName={tenant.organisation.name} />{children}</main>
       </div>
     </div>
   );

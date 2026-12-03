@@ -182,7 +182,7 @@ ALTER TABLE public.issue_updates
   ADD COLUMN IF NOT EXISTS is_internal BOOLEAN NOT NULL DEFAULT FALSE;
 
 ALTER TABLE public.issue_updates
-  ADD COLUMN IF NOT EXISTS actor_context TEXT;
+  ADD COLUMN IF NOT EXISTS actor_context TEXT DEFAULT 'USER';
 
 ALTER TABLE public.issue_updates
   ALTER COLUMN actor_context SET DEFAULT 'USER';

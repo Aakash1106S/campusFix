@@ -10,7 +10,6 @@ import {
   Mail,
   Lock,
   User,
-  BadgeInfo,
   Phone,
   AlertCircle,
   CheckCircle2,
@@ -66,7 +65,6 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
           emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
           data: {
             full_name: values.fullName,
-            student_id_number: values.studentIdNumber || null,
             phone_number: values.phoneNumber || null,
           },
         },
@@ -91,7 +89,6 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
           .from('profiles')
           .update({
             full_name: values.fullName,
-            student_id_number: values.studentIdNumber || null,
             phone_number: values.phoneNumber || null,
           })
           .eq('id', data.user.id);
@@ -116,13 +113,13 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
           <p className="text-sm text-civic-subtle leading-relaxed">
             We sent a verification link to{' '}
             <span className="font-semibold text-civic-heavy">{verificationEmailSent}</span>. Click
-            the link in your inbox to activate your Kalvium CampusFix Student account.
+            the link in your inbox to verify your CampusFix account.
           </p>
         </div>
         <div className="rounded-lg bg-slate-50 border border-civic-border p-3 text-xs text-civic-subtle">
           Check your spam folder if you do not see the email within a few minutes.
         </div>
-        <Link href="/login" className="block">
+        <Link href="/student/login" className="block">
           <Button variant="outline" className="w-full">
             Back to Sign In
           </Button>
@@ -217,21 +214,6 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <label htmlFor="studentIdNumber" className="block text-xs font-medium text-civic-heavy">
-              Student ID (Optional)
-            </label>
-            <div className="relative">
-              <BadgeInfo className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-civic-subtle" />
-              <Input
-                id="studentIdNumber"
-                placeholder="KLV-2026-041"
-                className="pl-9 font-mono text-xs"
-                {...register('studentIdNumber')}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1">
             <label htmlFor="phoneNumber" className="block text-xs font-medium text-civic-heavy">
               Phone (Optional)
             </label>
@@ -308,8 +290,12 @@ export function RegisterForm({ supabaseConfigured }: RegisterFormProps) {
 
       <div className="border-t border-civic-border pt-5 text-center text-sm text-civic-subtle">
         Already registered?{' '}
-        <Link href="/login" className="font-semibold text-civic-blue hover:underline">
+        <Link href="/student/login" className="font-semibold text-civic-blue hover:underline">
           Sign in instead
+        </Link>
+        <span className="mx-2 text-civic-border">·</span>
+        <Link href="/admin/login" className="font-semibold text-civic-blue hover:underline">
+          Administrator portal
         </Link>
       </div>
     </div>

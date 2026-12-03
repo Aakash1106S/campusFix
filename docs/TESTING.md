@@ -1,4 +1,13 @@
+> Local results and remaining release blockers are recorded in [the execution checkpoint](COMBINED_PHASE3_PHASE4_CHECKPOINT.md). The primary CampusFix database must be preserved.
+
 # CampusFix Testing
+
+The multi-tenant implementation is incomplete and the examples below include
+historical baseline tests. The current replay projects, local-only attachment
+copy/rollback utility, tenant security cases and exact results are documented in
+`COMBINED_PHASE3_PHASE4_CHECKPOINT.md`. Never point a local test or fixture at a
+hosted database. The email onboarding browser test uses a loopback-only simulated
+email endpoint and disposable accounts; do not substitute real recipients.
 
 ## Local checks
 
@@ -16,10 +25,29 @@ Do not test migrations against production. Use a disposable PostgreSQL or local 
 instance with Supabase-shaped `auth.users`, `storage.buckets`, `storage.objects`, and
 authenticated/service roles.
 
-For a fresh local database, `npx supabase db reset --local` applies the complete nine-file
-migration sequence in chronological order, as listed in
-[`supabase/migrations/README.md`](../supabase/migrations/README.md). This command recreates
-the local database and must only be used when its data is disposable.
+Use a separately named, explicitly configured disposable local project. Never run
+`supabase db reset` against the primary CampusFix project. Verify the project name,
+loopback API and database ports and container identity before each database mutation.
+Check the current migration inventory in [`supabase/migrations/README.md`](../supabase/migrations/README.md);
+the older nine-migration description below is historical, not the final tenant sequence.
+
+## Resource and cleanup requirements
+
+Use only one temporary Supabase environment at a time and run migration and integration
+suites sequentially. Before starting or continuing a resource-intensive operation,
+check `/proc/meminfo` or `free`; pause if `MemAvailable` falls below 3 GiB. Preserve the
+primary `CampusFix` project and all database volumes. Install `EXIT`, `INT` and `TERM`
+cleanup traps before starting a disposable project; cleanup must verify the exact
+temporary project suffix and stop only matching containers. Do not use a cleanup option
+that deletes volumes. After success, failure or interruption, check `docker ps` and
+report the containers that remain running. If a process is killed in a way that cannot
+run its trap, inspect container names manually and stop only the identified temporary
+containers before any other project starts.
+
+`scripts/guard-local-test-project.sh` provides these checks for a project whose name
+starts with `CampusFixStab`. Run the complete local startup, fixtures and checks as
+one guarded command, so its cleanup trap can stop the matching containers and retain
+their volumes. It refuses to start if any other temporary Supabase container is running.
 
 Migration 09 is a compatibility/recovery migration, not a substitute for the fresh local
 sequence. If testing its recovery behavior specifically, use a disposable fixture that
@@ -72,3 +100,11 @@ real Storage objects, account lifecycle restrictions, and cleanup. It requires e
 Supabase status variables and fails clearly when they are missing.
 
 Unit tests exclude the integration directory and can run independently.
+
+## Generated database types
+
+The local final-schema snapshots are `src/types/database.final20.generated.ts` (without the optional retired legacy invitation table) and `src/types/database.final20.invitation.generated.ts` (with it). The application type layer retains the optional table for compatibility even though its grants and endpoints are retired, and uses the invitation-variant generated relationships for that table. Field-by-field comparison against the non-invitation snapshot identified the owner invitation's nullable membership inviter and added owner/accepted-by fields; the application now uses the generated table shape for those fields.
+
+Some application types intentionally differ from generator output: CHECK-constrained AI status and audit actor fields use their permitted domain unions; ticket number is optional for insertion because a trigger generates it; nullable SQL function return values and nullable arguments are represented explicitly because generated RPC signatures do not convey those nulls reliably. These differences should be reviewed again after any migration change and against the final fresh schema variants. The generated snapshots do not prove application authorization.
+
+The read-only `supabase/diagnostics/tenant_cutover_postflight.sql` and `supabase/tests/tenant_cutover_postflight_test.sql` ran successfully on a disposable migration-20 project. They check selected structural and grant properties; they do not prove every policy semantic or historical ownership. Verify the target before running any diagnostic.

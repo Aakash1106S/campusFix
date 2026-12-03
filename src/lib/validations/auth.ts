@@ -5,6 +5,11 @@ export const loginSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
+export const administratorInviteSchema = z.object({
+  fullName: z.string().trim().min(2, 'Full name must be at least 2 characters.').max(100),
+  email: z.string().trim().email('Please enter a valid email address.'),
+});
+
 export const registerSchema = z
   .object({
     fullName: z
@@ -13,12 +18,6 @@ export const registerSchema = z
       .min(2, 'Full name must be at least 2 characters.')
       .max(100, 'Full name must be under 100 characters.'),
     email: z.string().trim().email('Please enter a valid email address.'),
-    studentIdNumber: z
-      .string()
-      .trim()
-      .max(40, 'Student ID must be under 40 characters.')
-      .optional()
-      .or(z.literal('')),
     phoneNumber: z
       .string()
       .trim()
@@ -51,17 +50,18 @@ export const profileUpdateSchema = z.object({
   student_id_number: z
     .string()
     .trim()
-    .max(40, 'Student ID must be under 40 characters.')
+    .max(80, 'Student ID must be under 80 characters.')
     .nullable()
     .optional(),
   department: z
     .string()
     .trim()
-    .max(80, 'Department / cohort must be under 80 characters.')
+    .max(120, 'Department / cohort must be under 120 characters.')
     .nullable()
     .optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+export type AdministratorInviteInput = z.infer<typeof administratorInviteSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>;

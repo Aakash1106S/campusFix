@@ -35,6 +35,9 @@ next-env.d.ts
 /playwright-report
 /blob-report
 
+# One-time local operator bootstrap; delete after the initial administrator is verified
+/scripts/bootstrap-first-admin.mjs
+
 # OS files
 .DS_Store
 *.pem

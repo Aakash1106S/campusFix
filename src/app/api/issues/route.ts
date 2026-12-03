@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { z } from 'zod';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
   ISSUE_PRIORITY_VALUES,
@@ -11,7 +12,7 @@ import { isWithinRateLimit } from '@/lib/security/rate-limit';
 import type { IssuePriority, IssueStatus } from '@/types/app.types';
 
 export async function GET(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -26,11 +27,12 @@ export async function GET(request: NextRequest) {
   let query = ctx.supabase
     .from('issues')
     .select(
-      '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email, student_id_number)'
+      '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email)'
     )
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('created_at', { ascending: false });
 
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     query = query.eq('reporter_id', ctx.userId);
   }
 
@@ -66,7 +68,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -84,7 +86,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
   }
 
-  const parsed = issueSubmissionSchema.safeParse(body);
+  const parsed = issueSubmissionSchema.extend({ organisation_slug: z.string().min(1).max(80) }).safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },
@@ -92,10 +94,15 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  if (parsed.data.organisation_slug !== ctx.organisation.slug) {
+    return NextResponse.json({ error: 'Your selected organisation changed. Reload the report form.' }, { status: 409 });
+  }
+
   // Verify chosen category is active
   const { data: activeCategories } = await ctx.supabase
     .from('categories')
     .select('code, name')
+    .eq('organisation_id', ctx.organisation.organisationId)
     .eq('is_active', true);
 
   const validCategory = (activeCategories ?? []).find(
@@ -113,6 +120,7 @@ export async function POST(request: NextRequest) {
   const { data: insertedIssue, error: insertError } = await ctx.supabase
     .from('issues')
     .insert({
+      organisation_id: ctx.organisation.organisationId,
       reporter_id: ctx.userId,
       title: parsed.data.title,
       description: parsed.data.description,
@@ -134,12 +142,36 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Run strictly advisory Gemini triage & duplicate scan via server-only admin client (non-blocking fallback)
+  // Each privileged database operation rechecks membership and AI consent
+  // transactionally; a revoked request cannot continue to read or write.
   let finalIssue = insertedIssue;
-  const adminClient = createAdminClient();
+  const { data: aiEnabled } = await ctx.supabase.rpc('organisation_ai_enabled', { p_organisation_id: ctx.organisation.organisationId });
+  const adminClient = aiEnabled === true ? createAdminClient() : null;
 
-  if (adminClient) {
+  if (adminClient && insertedIssue.organisation_id) {
+    const scope = {
+      p_organisation_id: insertedIssue.organisation_id,
+      p_issue_id: insertedIssue.id,
+      p_actor_id: ctx.userId,
+    };
+    const recordUnavailable = async () => {
+      try {
+        const { data: saved } = await adminClient.rpc('write_tenant_ai_result', {
+          ...scope, p_status: 'UNAVAILABLE', p_suggestion: null,
+        });
+        if (saved === true) {
+          const { data } = await ctx.supabase.from('issues').select('*')
+            .eq('id', insertedIssue.id).eq('organisation_id', scope.p_organisation_id).maybeSingle();
+          if (data) finalIssue = data;
+        }
+      } catch {
+        // The complaint is already persisted; an unavailable AI fallback must
+        // not turn its successful submission into a retry-inducing 500.
+      }
+    };
     try {
+      const { data: authorised } = await adminClient.rpc('authorize_tenant_ai_request', scope);
+      if (authorised !== true) return NextResponse.json({ issue: finalIssue }, { status: 201 });
       const triageResult = await runAdvisoryTriage({
         title: insertedIssue.title,
         description: insertedIssue.description,
@@ -148,38 +180,25 @@ export async function POST(request: NextRequest) {
         roomOrArea: insertedIssue.room_or_area,
         availableCategories: activeCategories ?? [],
       });
-
-      const { data: updatedAiIssue } = await adminClient
-        .from('issues')
-        .update({
-          ai_status: triageResult.aiStatus,
-          ai_suggested_category: triageResult.suggestion?.suggested_category ?? null,
-          ai_suggested_priority: triageResult.suggestion?.suggested_priority ?? null,
-          ai_summary: triageResult.suggestion?.executive_summary ?? null,
-          ai_suggested_department: triageResult.suggestion?.suggested_department ?? null,
-        })
-        .eq('id', insertedIssue.id)
-        .select('*')
-        .single();
-
-      if (updatedAiIssue) {
-        finalIssue = updatedAiIssue;
+      const { data: resultSaved, error: resultError } = await adminClient.rpc('write_tenant_ai_result', {
+        ...scope,
+        p_status: triageResult.aiStatus,
+        p_suggestion: triageResult.suggestion,
+      });
+      if (resultError) {
+        await recordUnavailable();
+        return NextResponse.json({ issue: finalIssue }, { status: 201 });
       }
-
-      // Check for potential duplicate reports in same building (last 14 days)
-      const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
-      const { data: openCandidates } = await adminClient
-        .from('issues')
-        .select('id, ticket_number, title, description, building, floor, room_or_area, category')
-        .eq('building', insertedIssue.building)
-        .neq('id', insertedIssue.id)
-        .not('status', 'in', '("RESOLVED","REJECTED")')
-        .gte('created_at', fourteenDaysAgo)
-        .limit(12);
-
-      if (openCandidates && openCandidates.length > 0) {
-        const dup = await detectDuplicateCandidate(
-          {
+      if (resultSaved === true) {
+        const { data: updatedAiIssue } = await ctx.supabase.from('issues').select('*')
+          .eq('id', insertedIssue.id).eq('organisation_id', scope.p_organisation_id).maybeSingle();
+        if (updatedAiIssue) finalIssue = updatedAiIssue;
+        // A failed or unconfigured model must not start a second AI request or
+        // create duplicate proposals; the persisted status stays UNAVAILABLE.
+        if (triageResult.aiStatus !== 'COMPLETED') return NextResponse.json({ issue: finalIssue }, { status: 201 });
+        const { data: openCandidates } = await adminClient.rpc('read_tenant_ai_candidates', scope);
+        if (openCandidates && openCandidates.length > 0) {
+          const dup = await detectDuplicateCandidate({
             id: insertedIssue.id,
             ticket_number: insertedIssue.ticket_number,
             title: insertedIssue.title,
@@ -188,35 +207,20 @@ export async function POST(request: NextRequest) {
             floor: insertedIssue.floor,
             room_or_area: insertedIssue.room_or_area,
             category: insertedIssue.category,
-          },
-          openCandidates
-        );
-
-        if (dup && dup.primary_issue_id) {
-          const { data: group } = await adminClient
-            .from('issue_groups')
-            .insert({
-              primary_issue_id: dup.primary_issue_id,
-              group_title: dup.group_title || `Potential duplicate in ${insertedIssue.building}`,
-              ai_confidence_score: Math.round(dup.confidence_score * 100) / 100,
-              status: 'PROPOSED',
-            })
-            .select('id')
-            .single();
-
-          if (group) {
-            await adminClient.from('issue_group_members').insert([
-              { group_id: group.id, issue_id: dup.primary_issue_id },
-              { group_id: group.id, issue_id: insertedIssue.id },
-            ]);
+          }, openCandidates);
+          if (dup?.primary_issue_id) {
+            await adminClient.rpc('write_tenant_ai_duplicate', {
+              ...scope,
+              p_primary_issue_id: dup.primary_issue_id,
+              p_title: dup.group_title || `Potential duplicate in ${insertedIssue.building}`,
+              p_confidence: Math.round(dup.confidence_score * 100) / 100,
+            });
           }
         }
       }
     } catch {
-      await adminClient
-        .from('issues')
-        .update({ ai_status: 'UNAVAILABLE' })
-        .eq('id', insertedIssue.id);
+      // Best-effort fallback uses the same revocation-aware transaction.
+      await recordUnavailable();
     }
   }
 

@@ -7,27 +7,38 @@ test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Make room/i })).toBeVisible();
-    await expect(page.getByRole('banner').getByRole('link', { name: /Log In/i })).toBeVisible();
-    await expect(page.getByRole('link', { name: /^Register$/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Student sign in/i }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: /Administrator sign in/i }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Student Portal/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Administrator Portal/i })).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test('login and register pages render cleanly and remain responsive', async ({ page }) => {
+  test('student and administrator portals render cleanly and remain responsive', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/login');
+    await page.goto('/student/login');
     await expect(page.getByRole('heading', { name: /Sign in to CampusFix/i })).toBeVisible();
     await expect(page.locator('#email')).toBeVisible();
     await expect(page.locator('#password')).toBeVisible();
 
-    await page.goto('/register');
+    await page.goto('/student/register');
     await expect(page.getByRole('heading', { name: /Student Registration/i })).toBeVisible();
     await expect(page.locator('#fullName')).toBeVisible();
     await expect(page.locator('#email')).toBeVisible();
     await expect(page.locator('#password')).toBeVisible();
     await expect(page.locator('#confirmPassword')).toBeVisible();
+
+    await page.goto('/admin/login');
+    await expect(page.getByRole('heading', { name: /Administrator sign in/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Go to the student portal/i })).toBeVisible();
+    const emailColors = await page.locator('#email').evaluate((element) => {
+      const style = window.getComputedStyle(element);
+      return { color: style.color, backgroundColor: style.backgroundColor };
+    });
+    expect(emailColors.color).not.toBe(emailColors.backgroundColor);
   });
 
-  test('unauthenticated requests to protected portals redirect to /login', async ({ page }) => {
+  test('unauthenticated requests redirect to the appropriate portal login', async ({ page }) => {
     for (const protectedPath of [
       '/dashboard',
       '/report',
@@ -40,7 +51,18 @@ test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
       '/admin/users',
     ]) {
       await page.goto(protectedPath);
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(/\/(student\/login|admin\/login)/);
+      if (protectedPath.startsWith('/admin')) {
+        await expect(page).toHaveURL(/\/admin\/login/);
+      } else {
+        await expect(page).toHaveURL(/\/student\/login/);
+      }
+
+      await page.goto('/admin/register');
+      await expect(page.getByRole('heading', { name: /Accept your invitation/i })).toBeVisible();
+      await expect(
+        page.locator('div[role="alert"]').filter({ hasText: /invitation is invalid/i })
+      ).toBeVisible();
     }
   });
 
@@ -57,5 +79,10 @@ test.describe('CampusFix Public Pages, Auth Forms & Route Guards', () => {
       const res = await request.get(endpoint);
       expect(res.status()).toBe(401);
     }
+
+    const inviteResponse = await request.post('/api/admin/provision', {
+      data: { fullName: 'Unauthorized User', email: 'unauthorized@example.com' },
+    });
+    expect(inviteResponse.status()).toBe(410);
   });
 });

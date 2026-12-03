@@ -1,19 +1,21 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { locationCreateSchema } from '@/lib/validations/catalog';
+import { z } from 'zod';
 
 export async function GET(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const includeInactive =
-    request.nextUrl.searchParams.get('all') === 'true' && ctx.profile.role === 'ADMIN';
+    request.nextUrl.searchParams.get('all') === 'true' && ctx.organisation.role === 'ORG_ADMIN';
 
   let query = ctx.supabase
     .from('campus_locations')
     .select('*')
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('zone', { ascending: true })
     .order('building', { ascending: true })
     .order('floor', { ascending: true })
@@ -32,11 +34,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
   }
 
@@ -47,18 +49,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
   }
 
-  const parsed = locationCreateSchema.safeParse(body);
+  const parsed = locationCreateSchema.extend({ organisationSlug: z.string().min(1).max(80) }).safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: 'Validation failed', details: parsed.error.flatten() },
       { status: 400 }
     );
   }
+  if (parsed.data.organisationSlug !== ctx.organisation.slug) return NextResponse.json({ error: 'Your selected organisation changed. Reload this page.' }, { status: 409 });
+  const location = locationCreateSchema.parse(parsed.data);
 
   const { data, error } = await ctx.supabase
     .from('campus_locations')
     .insert({
-      ...parsed.data,
+      ...location,
+      organisation_id: ctx.organisation.organisationId,
       created_by: ctx.userId,
     })
     .select('*')

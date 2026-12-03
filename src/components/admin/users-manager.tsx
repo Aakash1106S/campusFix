@@ -6,14 +6,15 @@ import { Shield, UserCheck, UserX, AlertCircle, CheckCircle2 } from 'lucide-reac
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatDateTime } from '@/lib/utils';
-import type { UserProfile, UserRole } from '@/types/app.types';
+import type { UserProfile } from '@/types/app.types';
 
 interface UsersManagerProps {
   initialUsers: UserProfile[];
   currentAdminId: string;
+  organisationSlug: string;
 }
 
-export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps) {
+export function UsersManager({ initialUsers, currentAdminId, organisationSlug }: UsersManagerProps) {
   const router = useRouter();
   const [users, setUsers] = useState<UserProfile[]>(initialUsers);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -21,7 +22,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
 
   async function updateUser(
     userId: string,
-    payload: { role?: UserRole; is_active?: boolean }
+    payload: { role?: 'STUDENT'; is_active?: boolean }
   ) {
     setBusyId(userId);
     setMessage(null);
@@ -29,7 +30,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
       const res = await fetch(`/api/admin/users/${userId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, organisationSlug }),
       });
       const json = (await res.json()) as { user?: UserProfile; error?: string };
       if (!res.ok || !json.user) {
@@ -38,7 +39,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
         setUsers((prev) => prev.map((u) => (u.id === userId ? json.user! : u)));
         setMessage({
           type: 'ok',
-          text: `Updated ${json.user.full_name} (${json.user.role}, ${json.user.is_active ? 'Active' : 'Disabled'}).`,
+          text: `Updated ${json.user.full_name} (${json.user.role}, ${json.user.is_active ? 'Active' : 'Unavailable'}).`,
         });
         router.refresh();
       }
@@ -75,7 +76,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
             <thead className="border-b border-civic-border bg-slate-50 text-xs font-semibold uppercase tracking-wider text-civic-subtle">
               <tr>
                 <th className="px-4 py-3">User</th>
-                <th className="px-4 py-3">Role (2-Role Only)</th>
+                <th className="px-4 py-3">Organisation role</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Joined</th>
                 <th className="px-4 py-3 text-right">Actions</th>
@@ -118,7 +119,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                             : 'bg-rose-50 border-rose-200 text-rose-700'
                         }`}
                       >
-                        {u.is_active ? 'Active' : 'Disabled'}
+                        {u.membership_status === 'PENDING' ? 'Pending review' : u.is_active ? 'Active' : 'Unavailable'}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-civic-subtle tabular-nums">
@@ -127,20 +128,19 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                     <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                       {!isSelf && (
                         <>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            disabled={busyId === u.id}
-                            onClick={() =>
-                              void updateUser(u.id, {
-                                role: u.role === 'ADMIN' ? 'STUDENT' : 'ADMIN',
-                              })
-                            }
-                          >
-                            {u.role === 'ADMIN' ? 'Demote to Student' : 'Promote to Admin'}
-                          </Button>
-                          <Button
+                          {u.role === 'ADMIN' && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={busyId === u.id}
+                              onClick={() => void updateUser(u.id, { role: 'STUDENT' })}
+                            >
+                              Demote to Student
+                            </Button>
+                          )}
+                          {u.membership_status === 'PENDING' && u.role === 'STUDENT' && <Button type="button" size="sm" variant="outline" disabled={busyId === u.id} onClick={() => void updateUser(u.id, { is_active: false })}>Reject request</Button>}
+                          {(u.membership_status !== 'PENDING' || u.role === 'STUDENT') && <Button
                             type="button"
                             size="sm"
                             variant="outline"
@@ -153,15 +153,15 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                             {u.is_active ? (
                               <>
                                 <UserX className="h-3.5 w-3.5 text-rose-600" />
-                                Disable
+                                Suspend membership
                               </>
                             ) : (
                               <>
                                 <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                                Activate
+                                {u.membership_status === 'PENDING' ? 'Approve request' : 'Restore membership'}
                               </>
                             )}
-                          </Button>
+                          </Button>}
                         </>
                       )}
                     </td>
@@ -202,7 +202,7 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                           : 'border-rose-200 bg-rose-50 text-rose-700'
                       }`}
                     >
-                      {u.is_active ? 'Active' : 'Disabled'}
+                      {u.membership_status === 'PENDING' ? 'Pending review' : u.is_active ? 'Active' : 'Unavailable'}
                     </span>
                     <span className="text-xs text-civic-subtle">
                       Joined {formatDateTime(u.created_at)}
@@ -210,20 +210,19 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                   </div>
                   {!isSelf && (
                     <div className="flex flex-wrap gap-2 border-t border-civic-border pt-3">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={busyId === u.id}
-                        onClick={() =>
-                          void updateUser(u.id, {
-                            role: u.role === 'ADMIN' ? 'STUDENT' : 'ADMIN',
-                          })
-                        }
-                      >
-                        {u.role === 'ADMIN' ? 'Demote to Student' : 'Promote to Admin'}
-                      </Button>
-                      <Button
+                      {u.role === 'ADMIN' && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busyId === u.id}
+                          onClick={() => void updateUser(u.id, { role: 'STUDENT' })}
+                        >
+                          Demote to Student
+                        </Button>
+                      )}
+                      {u.membership_status === 'PENDING' && u.role === 'STUDENT' && <Button type="button" size="sm" variant="outline" disabled={busyId === u.id} onClick={() => void updateUser(u.id, { is_active: false })}>Reject request</Button>}
+                      {(u.membership_status !== 'PENDING' || u.role === 'STUDENT') && <Button
                         type="button"
                         size="sm"
                         variant="outline"
@@ -234,15 +233,15 @@ export function UsersManager({ initialUsers, currentAdminId }: UsersManagerProps
                         {u.is_active ? (
                           <>
                             <UserX className="h-3.5 w-3.5 text-rose-600" />
-                            Disable
+                            Suspend membership
                           </>
                         ) : (
                           <>
                             <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                            Activate
+                            {u.membership_status === 'PENDING' ? 'Approve request' : 'Restore membership'}
                           </>
                         )}
-                      </Button>
+                      </Button>}
                     </div>
                   )}
                 </div>

@@ -10,9 +10,10 @@ import type { UserProfile } from '@/types/app.types';
 
 interface ProfileFormProps {
   profile: UserProfile;
+  organisationSlug: string;
 }
 
-export function ProfileForm({ profile }: ProfileFormProps) {
+export function ProfileForm({ profile, organisationSlug }: ProfileFormProps) {
   const router = useRouter();
   const [fullName, setFullName] = useState(profile.full_name);
   const [studentId, setStudentId] = useState(profile.student_id_number || '');
@@ -33,6 +34,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          organisationSlug,
           full_name: fullName.trim(),
           student_id_number: studentId.trim() || null,
           phone_number: phone.trim() || null,
@@ -109,13 +111,13 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="profile-sid" className="block text-sm font-medium text-civic-heavy">
-                Kalvium Student ID
+                Student ID
               </label>
               <Input
                 id="profile-sid"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
-                placeholder="e.g., KLV-2026-042"
+                placeholder="e.g., STUDENT-042"
                 className="font-mono"
               />
             </div>
@@ -135,13 +137,13 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
           <div className="space-y-1.5">
             <label htmlFor="profile-dept" className="block text-sm font-medium text-civic-heavy">
-              Campus / Cohort / Squad
+              Department / programme
             </label>
             <Input
               id="profile-dept"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              placeholder="e.g., Squad 54 — B.Tech CSE"
+              placeholder="e.g., Computer Science"
             />
           </div>
 

@@ -47,6 +47,10 @@ describe('CampusFix database recovery migration', () => {
     expect(migration).toContain('NEW.ticket_number');
   });
 
+  it('initializes newly added audit context without rewriting immutable legacy rows', () => {
+    expect(migration).toMatch(/ADD COLUMN IF NOT EXISTS actor_context TEXT DEFAULT 'USER'/);
+  });
+
   it('validates the complete enum inventory', () => {
     expect(migration).toContain("('issue_category','ELECTRICAL')");
     expect(migration).toContain("('issue_status','APPROVED')");

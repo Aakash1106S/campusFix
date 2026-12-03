@@ -9,7 +9,7 @@ import {
   User,
   Shield,
 } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getAuthenticatedContext, getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { NotificationBell } from '@/components/shared/notification-bell';
 import { LogoutButton } from '@/components/shared/logout-button';
 
@@ -22,8 +22,9 @@ export default async function StudentLayout({
 }) {
   const ctx = await getAuthenticatedContext();
   if (!ctx) {
-    redirect('/login');
+    redirect('/student/login');
   }
+  const tenant = await getTenantAuthenticatedContext();
 
   return (
     <div className="flex min-h-screen flex-col bg-civic-canvas">
@@ -77,7 +78,7 @@ export default async function StudentLayout({
           </div>
 
           <div className="flex items-center gap-3">
-            {ctx.profile.role === 'ADMIN' && (
+            {tenant?.organisation.role === 'ORG_ADMIN' && (
               <Link
                 href="/admin/dashboard"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-blue-100 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100"
@@ -86,14 +87,14 @@ export default async function StudentLayout({
                 Admin Console
               </Link>
             )}
-            <NotificationBell role={ctx.profile.role} />
+            <NotificationBell role={tenant?.organisation.role === 'ORG_ADMIN' ? 'ADMIN' : 'STUDENT'} organisationSlug={tenant?.organisation.slug} />
             <div className="hidden sm:block text-right">
               <p className="max-w-32 truncate text-xs font-semibold leading-tight text-civic-heavy">
                 {ctx.profile.full_name}
               </p>
-              <p className="text-[11px] text-civic-subtle">{ctx.profile.role}</p>
+              <p className="text-[11px] text-civic-subtle">{tenant?.organisation.role === 'ORG_ADMIN' ? 'ADMIN' : 'STUDENT'}</p>
             </div>
-            <LogoutButton variant="outline" />
+            <LogoutButton variant="outline" redirectTo="/student/login" />
           </div>
         </div>
 

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { TicketNumber } from '@/components/shared/ticket-number';
@@ -22,19 +22,21 @@ import type { IssuePriority, IssueStatus } from '@/types/app.types';
 import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminDashboardPage() {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const [{ data: issues }, { data: proposedDuplicates }] = await Promise.all([
     ctx.supabase
       .from('issues')
       .select('*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email)')
+      .eq('organisation_id', ctx.organisation.organisationId)
       .order('created_at', { ascending: false }),
     ctx.supabase
       .from('issue_groups')
       .select('id')
+      .eq('organisation_id', ctx.organisation.organisationId)
       .eq('status', 'PROPOSED'),
   ]);
 

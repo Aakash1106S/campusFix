@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { Bell, CheckCheck, Circle } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
@@ -9,18 +9,20 @@ import type { AppNotification, UserRole } from '@/types/app.types';
 interface NotificationBellProps {
   role: UserRole;
   dark?: boolean;
+  organisationSlug?: string;
 }
 
-export function NotificationBell({ role, dark = false }: NotificationBellProps) {
+export function NotificationBell({ role, dark = false, organisationSlug }: NotificationBellProps) {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
 
-  async function loadNotifications() {
+  const loadNotifications = useCallback(async () => {
     try {
-      const res = await fetch('/api/notifications');
-      if (!res.ok) return;
+      if (!organisationSlug) return;
+      const res = await fetch(`/api/notifications?organisation=${encodeURIComponent(organisationSlug)}`);
+      if (!res.ok) { setNotifications([]); setUnreadCount(0); return; }
       const json = (await res.json()) as {
         notifications: AppNotification[];
         unreadCount: number;
@@ -30,7 +32,7 @@ export function NotificationBell({ role, dark = false }: NotificationBellProps) 
     } catch {
       // Ignore transient network errors
     }
-  }
+  }, [organisationSlug]);
 
   useEffect(() => {
     void loadNotifications();
@@ -38,7 +40,7 @@ export function NotificationBell({ role, dark = false }: NotificationBellProps) 
       void loadNotifications();
     }, 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [loadNotifications]);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -51,21 +53,23 @@ export function NotificationBell({ role, dark = false }: NotificationBellProps) 
   }, []);
 
   async function markAllRead() {
-    await fetch('/api/notifications', {
+    const response = await fetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ markAll: true }),
+      body: JSON.stringify({ markAll: true, organisationSlug }),
     });
+    if (!response.ok) return;
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     setUnreadCount(0);
   }
 
   async function markOneRead(id: string) {
-    await fetch('/api/notifications', {
+    const response = await fetch('/api/notifications', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id }),
+      body: JSON.stringify({ id, organisationSlug }),
     });
+    if (!response.ok) return;
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, is_read: true } : n))
     );

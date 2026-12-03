@@ -1,6 +1,6 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import {
   DuplicatesConsole,
   type DuplicateGroupRecord,
@@ -8,9 +8,9 @@ import {
 import { PageHeader } from '@/components/shared/page-header';
 
 export default async function AdminDuplicatesPage() {
-  const ctx = await getAuthenticatedContext();
-  if (!ctx || ctx.profile.role !== 'ADMIN') {
-    redirect('/dashboard');
+  const ctx = await getTenantAuthenticatedContext();
+  if (!ctx || ctx.organisation.role !== 'ORG_ADMIN') {
+    redirect('/admin/select-organisation');
   }
 
   const { data: groups } = await ctx.supabase
@@ -25,6 +25,7 @@ export default async function AdminDuplicatesPage() {
       )
     `
     )
+    .eq('organisation_id', ctx.organisation.organisationId)
     .order('created_at', { ascending: false });
 
   return (

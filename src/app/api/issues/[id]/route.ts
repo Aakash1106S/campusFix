@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getAuthenticatedContext } from '@/lib/supabase/server';
+import { getTenantAuthenticatedContext } from '@/lib/supabase/server';
 import { adminIssueUpdateSchema } from '@/lib/validations/issue';
 import { isValidStatusTransition } from '@/lib/workflow';
 import type { IssueStatus } from '@/types/app.types';
 import type { Database } from '@/types/database.types';
 
 async function resolveSignedUrls(
-  supabase: NonNullable<Awaited<ReturnType<typeof getAuthenticatedContext>>>['supabase'],
+  supabase: NonNullable<Awaited<ReturnType<typeof getTenantAuthenticatedContext>>>['supabase'],
   paths: string[]
 ): Promise<{ path: string; url: string }[]> {
   if (!paths || paths.length === 0) return [];
@@ -14,7 +14,7 @@ async function resolveSignedUrls(
     paths.map(async (path) => {
       const { data } = await supabase.storage
         .from('issue-attachments')
-        .createSignedUrl(path, 3600);
+        .createSignedUrl(path, 300);
       return data?.signedUrl ? { path, url: data.signedUrl } : null;
     })
   );
@@ -25,7 +25,7 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -35,9 +35,10 @@ export async function GET(
   const { data: issue, error } = await ctx.supabase
     .from('issues')
     .select(
-      '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email, student_id_number, phone_number)'
+      '*, reporter:profiles!issues_reporter_id_fkey(id, full_name, email, phone_number)'
     )
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .single();
 
   if (error || !issue) {
@@ -73,11 +74,11 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const ctx = await getAuthenticatedContext();
+  const ctx = await getTenantAuthenticatedContext();
   if (!ctx) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (ctx.profile.role !== 'ADMIN') {
+  if (ctx.organisation.role !== 'ORG_ADMIN') {
     return NextResponse.json(
       { error: 'Forbidden: Only campus administrators may modify issue state.' },
       { status: 403 }
@@ -105,6 +106,7 @@ export async function PATCH(
     .from('issues')
     .select('*')
     .eq('id', id)
+    .eq('organisation_id', ctx.organisation.organisationId)
     .single();
 
   if (fetchError || !existing) {
@@ -164,54 +166,15 @@ export async function PATCH(
   if (data.ai_override) {
     updatePayload.ai_status = 'OVERRIDDEN';
   }
-  if (data.status === 'RESOLVED' && existing.status !== 'RESOLVED') {
-    updatePayload.resolved_at = new Date().toISOString();
-  }
-
-  let updatedIssue = existing;
-  if (Object.keys(updatePayload).length > 0) {
-    const { data: updated, error: updateError } = await ctx.supabase
-      .from('issues')
-      .update(updatePayload)
-      .eq('id', id)
-      .select('*')
-      .single();
-
-    if (updateError || !updated) {
-      return NextResponse.json(
-        { error: updateError?.message || 'Failed to update issue' },
-        { status: 400 }
-      );
-    }
-    updatedIssue = updated;
-  }
-
-  // Record assignment history row if department or assignee was dispatched
-  if (
-    (data.assigned_department && data.assigned_department !== existing.assigned_department) ||
-    (data.assigned_to_name && data.assigned_to_name !== existing.assigned_to_name)
-  ) {
-    await ctx.supabase.from('assignments').insert({
-      issue_id: id,
-      department: data.assigned_department || existing.assigned_department || 'General Facilities Maintenance',
-      assigned_person_name: data.assigned_to_name ?? existing.assigned_to_name ?? null,
-      assigned_person_contact: data.assigned_person_contact ?? null,
-      assigned_by: ctx.userId,
-      notes: data.assignment_notes ?? null,
-    });
-  }
-
-  // Audit rows are written only through the database's controlled SECURITY DEFINER RPC.
-  if (data.comment && data.comment.trim().length > 0) {
-    const { error: noteError } = await ctx.supabase.rpc('add_issue_note', {
-      p_issue_id: id,
-      p_comment: data.comment.trim(),
-      p_is_internal: data.is_internal,
-    });
-    if (noteError) {
-      return NextResponse.json({ error: 'Failed to record issue note.' }, { status: 400 });
-    }
-  }
-
+  const { data: updatedIssue, error: updateError } = await ctx.supabase.rpc('update_tenant_issue', {
+    p_issue_id: id,
+    p_organisation_id: ctx.organisation.organisationId,
+    p_changes: updatePayload,
+    p_comment: data.comment?.trim() || null,
+    p_is_internal: data.is_internal,
+    p_assigned_contact: data.assigned_person_contact ?? null,
+    p_assignment_notes: data.assignment_notes ?? null,
+  });
+  if (updateError || !updatedIssue) return NextResponse.json({ error: updateError?.message || 'Failed to update issue' }, { status: 400 });
   return NextResponse.json({ issue: updatedIssue });
 }

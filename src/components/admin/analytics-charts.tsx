@@ -114,7 +114,7 @@ export function AnalyticsCharts({
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Reports by Campus Building</CardTitle>
-          <CardDescription>Hotspot concentration across Kalvium facilities</CardDescription>
+          <CardDescription>Hotspot concentration across your organisation&apos;s facilities</CardDescription>
         </CardHeader>
         <CardContent className="h-72">
           {byBuilding.length === 0 ? (
