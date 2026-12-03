@@ -13,7 +13,7 @@
 <br/>
 
 ![Hackathon](https://img.shields.io/badge/SolveX-Hackathon%202026-blueviolet?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Testing%20Phase-yellow?style=for-the-badge)
 ![Team](https://img.shields.io/badge/Team-2%20Members-blue?style=for-the-badge)
 
 **Real users. Real problems. Working solutions.**
@@ -133,7 +133,7 @@ flowchart TD
 | AI | Google Gemini API |
 | Private Image Storage | Supabase Storage |
 | Testing | Vitest |
-| Deployment | Vercel + Render |
+| Deployment | Netlify |
 
 </div>
 
@@ -166,7 +166,7 @@ CampusFix/
 - Node.js (LTS)
 - npm
 - Git
-- PostgreSQL
+- Supabase project
 
 ### 1. Clone the Repository
 
@@ -182,16 +182,13 @@ Copy `.env.example` to `.env.local` and provide project-specific values.
 
 Never commit `.env.local` or expose `SUPABASE_SERVICE_ROLE_KEY` through `NEXT_PUBLIC_*`.
 
-### 3. Initialize Database
+### 3. Database Configuration
 
-Apply migrations through the approved Supabase migration workflow. The recovery migration
-is for an already-partially-initialized database and must be tested in isolation first.
+Configure your Supabase project and apply migrations through the approved Supabase migration workflow.
 
-```bash
-psql "$DATABASE_URL" -f supabase/diagnostics/verify_campusfix_recovery.sql
-```
+The recovery migration is intended for an already partially initialized database and must be reviewed and tested in isolation before use.
 
-Only use this verification command in an isolated database or after explicit review.
+For database verification, use the appropriate diagnostic scripts after reviewing their requirements.
 
 ### 4. Run the Application
 
@@ -213,19 +210,20 @@ Open the local URL displayed by Next.js.
 | Duplicate detection | Less redundant work |
 | Maintenance analytics | Better decision-making |
 
-*Impact will be evaluated through real-user testing during the hackathon.*
+*Impact will be evaluated through real-user testing.*
 
 ---
 
 ## 🧪 Quality & Testing
 
-We aim to validate CampusFix through:
+CampusFix is undergoing validation through:
 
 - API and integration testing.
 - Authentication and role-based access testing.
 - Issue lifecycle testing.
 - AI classification evaluation.
 - Duplicate detection testing.
+- Responsive UI testing.
 - Deployment and performance monitoring.
 
 ---
@@ -254,9 +252,11 @@ Building technology that makes everyday campus life better.
 
 ## 📌 Project Status
 
-🚧 **Currently under active development.**
+🧪 **Currently in the testing phase.**
 
-Our mission is to build a functional, reliable, and deployable campus maintenance solution that solves a real-world problem.
+CampusFix is undergoing functional testing, integration validation, UI refinement, and deployment verification to ensure a reliable and production-ready campus maintenance platform.
+
+Our mission is to deliver a tested, dependable solution that addresses real-world campus problems.
 
 ---
 
@@ -265,5 +265,7 @@ Our mission is to build a functional, reliable, and deployable campus maintenanc
 ### 🌍 Building Smarter Campuses, One Issue at a Time.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:06B6D4,50:2563EB,100:0F172A&height=120&section=footer" width="100%"/>
+
+**Last Updated: December 2, 2026**
 
 </div>
