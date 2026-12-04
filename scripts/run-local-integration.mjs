@@ -125,7 +125,7 @@ function prepareProject(group) {
     config = config.replace('"enable_confirmations": false', '"enable_confirmations": true');
     config = config.replace(
       '"additional_redirect_urls": ["https://127.0.0.1:3000"]',
-      '"additional_redirect_urls": ["https://127.0.0.1:3000", "http://localhost:3000/auth/callback"]',
+      '"additional_redirect_urls": ["https://127.0.0.1:3000", "http://localhost:3000/auth/callback", "http://localhost:3000/auth/callback?next=%2Freset-password%3Fportal%3Dstudent", "http://localhost:3000/auth/callback?next=%2Freset-password%3Fportal%3Dadmin"]',
     );
   }
   config = config.replace(/("seed"\s*:\s*\{[\s\S]*?"enabled"\s*:\s*)true/, '$1false');
@@ -231,7 +231,7 @@ async function runSuite(file, workdir, env, reset = true) {
   }
 }
 
-async function runBrowserSuite(env) {
+async function runBrowserSuite(env, onlyFile) {
   const projectId = env.CAMPUSFIX_INTEGRATION_PROJECT_ID;
   if (!(await portIsAvailable(3000))) throw new Error('Refusing to run browser tests: port 3000 is already in use.');
   if (!(await portIsAvailable(60555))) throw new Error('Refusing to run browser tests: local email sink port 60555 is already in use.');
@@ -278,7 +278,9 @@ async function runBrowserSuite(env) {
   };
   const browserFiles = readdirSync(path.join(root, 'tests', 'e2e'))
     .filter((name) => name.endsWith('.spec.ts'))
+    .filter((name) => !onlyFile || name === onlyFile)
     .sort();
+  if (browserFiles.length === 0) throw new Error('Unknown browser test file.');
   for (const file of browserFiles) {
     console.log(`\nRunning tests/e2e/${file}`);
     const result = spawnSync('npx', [
@@ -390,7 +392,7 @@ async function runChild(group, workdir, onlyFile) {
     } else if (group === 'e2e') {
       resetDatabase(workdir);
       env = readStatus(workdir, projectId);
-      await runBrowserSuite(env);
+      await runBrowserSuite(env, onlyFile);
       availableFiles = [];
     } else {
       availableFiles = finalFiles;
@@ -434,7 +436,7 @@ if (childIndex !== -1) {
     console.error('Expected --group=legacy, --group=tenant, --group=phase3, --group=e2e, or --group=all.');
     process.exit(2);
   }
-  if (onlyFileArg && !/^[a-z0-9-]+\.test\.ts$/.test(onlyFileArg)) {
+  if (onlyFileArg && !/^[a-z0-9-]+\.(test|spec)\.ts$/.test(onlyFileArg)) {
     console.error('Invalid integration filename.');
     process.exit(2);
   }
@@ -446,12 +448,14 @@ if (childIndex !== -1) {
       : phase3Files.includes(onlyFileArg)
         ? 'phase3'
         : undefined;
-  if (onlyFileArg && (!onlyFileGroup || group === 'e2e')) {
+  if (onlyFileArg && (group === 'e2e'
+    ? !onlyFileArg.endsWith('.spec.ts') || !existsSync(path.join(root, 'tests', 'e2e', onlyFileArg))
+    : !onlyFileGroup)) {
     console.error('Unknown integration suite.');
     process.exit(2);
   }
   for (const item of groups) {
-    if (onlyFileArg && item !== onlyFileGroup) continue;
+    if (onlyFileArg && item !== 'e2e' && item !== onlyFileGroup) continue;
     await runGroup(item, onlyFileArg);
   }
   if (failures.length > 0) {

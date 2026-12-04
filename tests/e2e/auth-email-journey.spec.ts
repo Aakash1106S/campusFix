@@ -136,12 +136,48 @@ test('website registration verifies local email and password recovery sets a new
     await expect.poll(() => new URL(recoveryPage.url()).pathname).toBe('/reset-password');
     await recoveryPage.locator('#password').fill(newPassword);
     await recoveryPage.locator('#confirmation').fill(newPassword);
+    await expect(recoveryPage.getByRole('heading', {
+      name: 'Reset your password',
+      exact: true,
+    })).toBeVisible();
+
+    const updateResponsePromise = recoveryPage.waitForResponse(
+      response =>
+        new URL(response.url()).pathname === '/auth/v1/user' &&
+        response.request().method() === 'PUT',
+      { timeout: 15000 }
+    );
+
     await recoveryPage.getByRole('button', { name: 'Update password' }).click();
-    await expect.poll(() => new URL(recoveryPage.url()).pathname).not.toBe('/reset-password');
+
+    const updateResponse = await updateResponsePromise;
+    console.log('Password update HTTP status:', updateResponse.status());
+
+    if (!updateResponse.ok()) {
+      const body = await updateResponse.json().catch(() => ({}));
+      console.log('Password update error code:', body.error_code ?? body.code ?? 'unknown');
+      console.log('Password update error:', body.msg ?? body.message ?? 'unknown');
+    }
+
+    expect(updateResponse.ok()).toBe(true);
     const freshSession = createClient(api, anon, { auth: { persistSession: false, autoRefreshToken: false } });
-    const login = await freshSession.auth.signInWithPassword({ email, password: newPassword });
-    expect(login.error).toBeNull();
-    expect(Boolean(login.data.user)).toBe(true);
+
+    await expect.poll(async () => {
+      const login = await freshSession.auth.signInWithPassword({
+        email,
+        password: newPassword,
+      });
+      return !login.error && Boolean(login.data.user);
+    }, {
+      message: 'The updated password must authenticate successfully',
+      timeout: 10000,
+      intervals: [500, 1000, 2000],
+    }).toBe(true);
+
+    await expect.poll(
+      () => new URL(recoveryPage.url()).pathname,
+      { timeout: 10000 }
+    ).not.toBe('/reset-password');
   } finally {
     await recoveryContext.close();
   }
