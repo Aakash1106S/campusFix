@@ -173,3 +173,36 @@ local archive for historical reference.
 Current administrator provisioning uses organisation
 invitations and platform-owner-authorized onboarding.
 Current provisioning and authorization tests remain required.
+
+## Complete browser regression verification — 2026-12-05
+
+GitHub Actions workflow: CampusFix Browser Regression #3
+
+Evidence:
+https://github.com/Aakash1106S/campusFix/actions/runs/47402533669
+
+Results:
+
+- Workflow completed successfully in 5 minutes 57 seconds.
+- TypeScript, lint and unit test steps passed.
+- All 34 migration files replayed in a disposable database.
+- All 8 browser test files passed.
+- All 13 browser tests passed.
+- Zero failed or skipped browser tests reported.
+- Password recovery returned HTTP 200.
+- Disposable database containers stopped successfully.
+- Production permissions remained unchanged.
+
+Browser coverage includes administrator invitation rejection,
+student registration, email verification, password recovery,
+organisation onboarding, tenant switching, complaint creation,
+attachment evidence, assignment, resolution and notifications.
+
+Privileged fixture setup and restricted profile inspection use
+a guarded disposable database helper. Application interactions
+continue to use normal authentication and authorization.
+
+This verifies the complete configured Chromium browser suite
+against the hardened local schema. It does not establish an
+independent security audit, complete integration regression,
+or hosted disaster recovery certification.
