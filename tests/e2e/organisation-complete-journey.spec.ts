@@ -17,12 +17,29 @@ async function confirmationLink(email: string): Promise<string> {
       const res = await fetch(`http://127.0.0.1:60324/view/latest.html?query=${encodeURIComponent(`to:${email}`)}`);
       if (res.ok) html = await res.text();
     } else {
-      const res = await fetch(`http://127.0.0.1:60324/api/v1/mailbox/${encodeURIComponent(email.split('@')[0])}/latest`);
-      if (res.ok) html = ((await res.json()) as { body?: { html?: string } }).body?.html ?? '';
+      const mailboxUrl = `http://127.0.0.1:60324/api/v1/mailbox/${encodeURIComponent(email.split('@')[0])}`;
+      const listResponse = await fetch(mailboxUrl);
+      if (listResponse.ok) {
+        const messages = await listResponse.json() as { id: string; posixMillis?: number }[];
+        const latest = [...messages].sort((a, b) => (b.posixMillis ?? 0) - (a.posixMillis ?? 0))[0];
+        const res = latest?.id ? await fetch(`${mailboxUrl}/${encodeURIComponent(latest.id)}`) : null;
+        if (res?.ok) {
+          const message = await res.json() as {
+          body?: { html?: string; text?: string };
+          html?: string;
+          text?: string;
+          };
+          html = message.body?.html ?? message.body?.text ?? message.html ?? message.text ?? '';
+        }
+      }
     }
-    for (const match of html.matchAll(/href=["']([^"']+)["']/gi)) {
+    const links = [
+      ...[...html.matchAll(/href=["']([^"']+)["']/gi)].map(match => match[1]),
+      ...(html.match(/https?:\/\/[^\s"'<>]+/g) ?? []),
+    ];
+    for (const link of links) {
       try {
-        const parsed = new URL(match[1].replaceAll('&amp;', '&'));
+        const parsed = new URL(link.replaceAll('&amp;', '&').replace(/[),.]+$/, ''));
         if (parsed.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(parsed.hostname) || parsed.port !== '60321' || parsed.pathname !== '/auth/v1/verify' || parsed.searchParams.get('type') !== 'signup') continue;
         const redirect = new URL(parsed.searchParams.get('redirect_to') ?? 'http://localhost:3000/auth/callback');
         if (redirect.origin === 'http://localhost:3000' && redirect.pathname === '/auth/callback') return parsed.toString();
@@ -39,9 +56,10 @@ async function followLocalLink(page: Page, href: string) {
 test('organisation approval through student evidence, assignment, resolution and notification', async ({ page, browser }) => {
   test.setTimeout(180000);
   if (api !== 'http://127.0.0.1:60321' || !key || !['mailpit', 'inbucket'].includes(mailKind ?? '') || process.env.CAMPUSFIX_EMAIL_API_URL !== 'http://127.0.0.1:60555/emails') throw new Error('Unexpected local target.');
-  if (!/^supabase_(?:inbucket|mailpit)_CampusFixStabAuthMail$/.test(mailContainer ?? '')) throw new Error('Unexpected local mail container.');
-  const db = execFileSync('docker', ['port', 'supabase_db_CampusFixStabAuthMail', '5432/tcp'], { encoding: 'utf8' });
-  const gateway = execFileSync('docker', ['port', 'supabase_kong_CampusFixStabAuthMail', '8000/tcp'], { encoding: 'utf8' });
+  const projectId = process.env.CAMPUSFIX_INTEGRATION_PROJECT_ID;
+  if (!/^CampusFixStab[A-Za-z0-9]+$/.test(projectId ?? '') || !new RegExp(`^supabase_(?:inbucket|mailpit)_${projectId}$`).test(mailContainer ?? '')) throw new Error('Unexpected local mail container.');
+  const db = execFileSync('docker', ['port', `supabase_db_${projectId}`, '5432/tcp'], { encoding: 'utf8' });
+  const gateway = execFileSync('docker', ['port', `supabase_kong_${projectId}`, '8000/tcp'], { encoding: 'utf8' });
   const mail = execFileSync('docker', ['port', mailContainer!, '8025/tcp'], { encoding: 'utf8' });
   if (!/(?:^|:)60322(?:\s|$)/m.test(db) || !/(?:^|:)60321(?:\s|$)/m.test(gateway) || !/(?:^|:)60324(?:\s|$)/m.test(mail)) throw new Error('Unexpected local container port.');
 
@@ -150,7 +168,9 @@ test('organisation approval through student evidence, assignment, resolution and
     await adminPage.goto('/admin/users');
     const row = adminPage.locator('tr').filter({ hasText: studentEmail });
     await expect(row.getByText('Pending review')).toBeVisible();
-    await row.getByRole('button', { name: 'Approve request' }).click();
+    const approvalButton = row.getByTestId(`membership-toggle-${profile.data.id}`);
+    await expect(approvalButton).toHaveText('Approve request');
+    await approvalButton.click();
     await expect(row.getByText('Active')).toBeVisible();
     expect((await service.from('organisation_memberships').select('role,status,student_id_number').eq('organisation_id', organisationId).eq('user_id', profile.data.id).single()).data).toEqual({ role: 'STUDENT', status: 'ACTIVE', student_id_number: 'JNY-123' });
 

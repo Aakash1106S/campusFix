@@ -142,10 +142,9 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
       return response;
     }
 
-    const destUrl = request.nextUrl.clone();
-    destUrl.pathname = '/dashboard';
-    destUrl.search = '';
-    return NextResponse.redirect(destUrl);
+    // Allow the requested login page to perform
+    // portal-specific authorization.
+    return response;
   }
 
   return response;

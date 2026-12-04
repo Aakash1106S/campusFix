@@ -244,7 +244,12 @@ describe.skipIf(!localAvailable)('CampusFix local Supabase integration', () => {
 
   it('denies anonymous protected reads', async () => {
     const result = await anon.from('profiles').select('id').limit(1);
-    expect(result.error).toBeNull();
+    if (result.error) {
+      expect(result.error.code).toBe('42501');
+      expect(result.data).toBeNull();
+      return;
+    }
+
     expect(result.data).toEqual([]);
   });
 

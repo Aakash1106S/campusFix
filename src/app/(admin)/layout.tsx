@@ -22,13 +22,13 @@ export default async function AdminLayout({
 
   return (
     <div className="min-h-screen bg-civic-canvas">
-      <div className="flex min-h-screen min-w-0 flex-col xl:pl-64">
-        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-civic-border/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="hidden xl:block">
+        <AdminSidebar />
+      </div>
+      <div className="flex min-h-screen w-full min-w-0 flex-col xl:pl-64">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-civic-border/80 bg-white px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div className="xl:hidden">
-              <AdminSidebar />
-            </div>
-            <div className="hidden xl:block">
               <AdminSidebar />
             </div>
             <span className="hidden text-xs font-medium uppercase tracking-[0.16em] text-civic-subtle sm:inline">

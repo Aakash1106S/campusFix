@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
 // database mapping before creating any fixture; never accept a hosted target.
 const url = process.env.API_URL ?? '';
 const container = process.env.LOCAL_AI_TEST_DB_CONTAINER ?? '';
-if (url !== 'http://127.0.0.1:57321' || !/^supabase_db_CampusFix[A-Za-z0-9_]+$/.test(container) || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) {
-  throw new Error('Requires the named disposable local 57321/57322 replay project.');
+if (url !== 'http://127.0.0.1:60321' || !/^supabase_db_CampusFix[A-Za-z0-9_]+$/.test(container) || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) {
+  throw new Error('Requires the named disposable local 60321/60322 replay project.');
 }
 const opts = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, process.env.SERVICE_ROLE_KEY, opts);
@@ -24,10 +24,10 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 describe('AI authorisation transaction locks', () => {
   it('serialises consent revocation after an authorised AI transaction and rejects later work', async () => {
     const port = execFileSync('docker', ['port', container, '5432/tcp'], { encoding: 'utf8' });
-    if (!/(?:^|:)57322(?:\s|$)/m.test(port)) throw new Error('Unexpected database container or port');
+    if (!/(?:^|:)60322(?:\s|$)/m.test(port)) throw new Error('Unexpected database container or port');
     const gateway = `supabase_kong_${container.slice('supabase_db_'.length)}`;
     const apiPort = execFileSync('docker', ['port', gateway, '8000/tcp'], { encoding: 'utf8' });
-    if (!/(?:^|:)57321(?:\s|$)/m.test(apiPort)) throw new Error('Unexpected API container or port');
+    if (!/(?:^|:)60321(?:\s|$)/m.test(apiPort)) throw new Error('Unexpected API container or port');
     const suffix = randomUUID(), organisation = randomUUID(), password = `Local-${randomUUID()}!`, email = `ai-lock-${suffix}@example.test`;
     const created = await service.auth.admin.createUser({ email, password, email_confirm: true });
     expect(created.error).toBeNull();

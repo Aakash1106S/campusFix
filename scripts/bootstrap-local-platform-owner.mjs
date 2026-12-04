@@ -1,11 +1,28 @@
-// One-time bootstrap for the disposable 64321 replay project only.
+// One-time bootstrap for an explicitly guarded disposable local replay project.
 import { createClient } from '@supabase/supabase-js';
 
 const url = process.env.API_URL;
 const serviceKey = process.env.SERVICE_ROLE_KEY;
+const projectId = process.env.CAMPUSFIX_INTEGRATION_PROJECT_ID;
+const expectedPort = process.env.CAMPUSFIX_EXPECTED_API_PORT;
 const [userId, flag] = process.argv.slice(2);
-if (url !== 'http://127.0.0.1:64321' || !serviceKey || !/^[0-9a-f-]{36}$/.test(userId ?? '')) {
-  throw new Error('Refusing: supply an existing disposable local 64321 user UUID.');
+let localTarget = false;
+try {
+  const parsed = new URL(url ?? '');
+  localTarget =
+    ['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname) &&
+    parsed.port === expectedPort &&
+    /^\d{4,5}$/.test(expectedPort ?? '');
+} catch {
+  localTarget = false;
+}
+if (
+  !localTarget ||
+  !/^CampusFixStab[A-Za-z0-9]+$/.test(projectId ?? '') ||
+  !serviceKey ||
+  !/^[0-9a-f-]{36}$/.test(userId ?? '')
+) {
+  throw new Error('Refusing: supply a verified disposable local project and existing user UUID.');
 }
 const service = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 const account = await service.auth.admin.getUserById(userId);

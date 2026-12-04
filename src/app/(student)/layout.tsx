@@ -26,6 +26,39 @@ export default async function StudentLayout({
   }
   const tenant = await getTenantAuthenticatedContext();
 
+  const { data: memberships, error: membershipError } =
+    await ctx.supabase.rpc('current_user_organisations');
+
+  if (membershipError || !memberships) {
+    redirect('/student/login?error=access_unavailable');
+  }
+
+  const hasStudentMembership = memberships.some(
+    m => m.membership_role === 'STUDENT' &&
+         m.membership_status === 'ACTIVE' &&
+         m.organisation_status === 'ACTIVE'
+  );
+
+  const hasAdminMembership = memberships.some(
+    m => m.membership_role === 'ORG_ADMIN'
+  );
+
+  if (!hasStudentMembership) {
+    const owner = await ctx.supabase.rpc('is_platform_owner');
+
+    if (owner.error) {
+      redirect('/student/login?error=access_unavailable');
+    }
+
+    if (hasAdminMembership || owner.data === true) {
+      redirect('/student/login?error=student_only');
+    }
+  }
+
+  if (tenant && tenant.organisation.role !== 'STUDENT') {
+    redirect('/student/login?error=student_only');
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-civic-canvas">
       <header className="sticky top-0 z-40 border-b border-civic-border/80 bg-white/90 backdrop-blur-xl">

@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 
 const url = process.env.API_URL ?? '';
-if (!['http://127.0.0.1:64321', 'http://127.0.0.1:57321'].includes(url) || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires a disposable clean local project.');
+if (!['http://127.0.0.1:64321', 'http://127.0.0.1:57321', 'http://127.0.0.1:60321'].includes(url) || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires a disposable clean local project.');
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, process.env.SERVICE_ROLE_KEY, options);
 

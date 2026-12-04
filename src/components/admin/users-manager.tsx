@@ -14,6 +14,15 @@ interface UsersManagerProps {
   organisationSlug: string;
 }
 
+function membershipIsActive(user: UserProfile) {
+  return user.membership_status === 'ACTIVE' && user.is_active;
+}
+
+function membershipStatusLabel(user: UserProfile) {
+  if (user.membership_status === 'PENDING') return 'Pending review';
+  return membershipIsActive(user) ? 'Active' : 'Unavailable';
+}
+
 export function UsersManager({ initialUsers, currentAdminId, organisationSlug }: UsersManagerProps) {
   const router = useRouter();
   const [users, setUsers] = useState<UserProfile[]>(initialUsers);
@@ -39,7 +48,7 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
         setUsers((prev) => prev.map((u) => (u.id === userId ? json.user! : u)));
         setMessage({
           type: 'ok',
-          text: `Updated ${json.user.full_name} (${json.user.role}, ${json.user.is_active ? 'Active' : 'Unavailable'}).`,
+          text: `Updated ${json.user.full_name}. Organisation access: ${membershipStatusLabel(json.user)}.`,
         });
         router.refresh();
       }
@@ -91,6 +100,7 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
                 </tr>
               ) : users.map((u) => {
                 const isSelf = u.id === currentAdminId;
+                const isActiveMembership = membershipIsActive(u);
                 return (
                   <tr key={u.id}>
                     <td className="px-4 py-3">
@@ -114,12 +124,12 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
-                          u.is_active
+                          isActiveMembership
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                             : 'bg-rose-50 border-rose-200 text-rose-700'
                         }`}
                       >
-                        {u.membership_status === 'PENDING' ? 'Pending review' : u.is_active ? 'Active' : 'Unavailable'}
+                        {membershipStatusLabel(u)}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-civic-subtle tabular-nums">
@@ -145,12 +155,11 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
                             size="sm"
                             variant="outline"
                             disabled={busyId === u.id}
-                            onClick={() =>
-                              void updateUser(u.id, { is_active: !u.is_active })
-                            }
+                            onClick={() => void updateUser(u.id, { is_active: !isActiveMembership })}
+                            data-testid={`membership-toggle-${u.id}`}
                             className="gap-1"
                           >
-                            {u.is_active ? (
+                            {isActiveMembership ? (
                               <>
                                 <UserX className="h-3.5 w-3.5 text-rose-600" />
                                 Suspend membership
@@ -176,6 +185,7 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
               <p className="p-8 text-center text-sm text-civic-subtle">No user accounts found.</p>
             ) : users.map((u) => {
               const isSelf = u.id === currentAdminId;
+              const isActiveMembership = membershipIsActive(u);
               return (
                 <div key={u.id} className="space-y-3 p-4">
                   <div className="min-w-0">
@@ -197,12 +207,12 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
                     </span>
                     <span
                       className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                        u.is_active
+                        isActiveMembership
                           ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                           : 'border-rose-200 bg-rose-50 text-rose-700'
                       }`}
                     >
-                      {u.membership_status === 'PENDING' ? 'Pending review' : u.is_active ? 'Active' : 'Unavailable'}
+                      {membershipStatusLabel(u)}
                     </span>
                     <span className="text-xs text-civic-subtle">
                       Joined {formatDateTime(u.created_at)}
@@ -227,10 +237,11 @@ export function UsersManager({ initialUsers, currentAdminId, organisationSlug }:
                         size="sm"
                         variant="outline"
                         disabled={busyId === u.id}
-                        onClick={() => void updateUser(u.id, { is_active: !u.is_active })}
+                        onClick={() => void updateUser(u.id, { is_active: !isActiveMembership })}
+                        data-testid={`mobile-membership-toggle-${u.id}`}
                         className="gap-1"
                       >
-                        {u.is_active ? (
+                        {isActiveMembership ? (
                           <>
                             <UserX className="h-3.5 w-3.5 text-rose-600" />
                             Suspend membership

@@ -58,7 +58,11 @@ test('organisation administrator manages complaints and reviews student access',
   expect(contact.data).toMatchObject({ official_email: null, contact_info: { email: `campus-${suffix}@example.test`, phone: '+91 555 0123' } });
   const applicantContext = await browser.newContext({ baseURL: 'http://localhost:3000' });
   const applicantPage = await applicantContext.newPage();
-  expect((await applicantPage.request.post('/api/auth/login', { data: { email: applicantEmail, password, portal: 'STUDENT' } })).status()).toBe(200);
+  await applicantPage.goto('/student/login');
+  await applicantPage.locator('#email').fill(applicantEmail);
+  await applicantPage.locator('#password').fill(password);
+  await applicantPage.getByRole('button', { name: 'Sign In' }).click();
+  await expect(applicantPage).toHaveURL(/\/dashboard/);
   await applicantPage.goto('/join');
   await applicantPage.locator('#organisation-slug').fill(slug);
   await applicantPage.locator('#membership-student-id').fill('S-123');
@@ -67,7 +71,9 @@ test('organisation administrator manages complaints and reviews student access',
   await page.goto('/admin/users');
   const applicantRow = page.locator('tr').filter({ hasText: applicantEmail });
   await expect(applicantRow.getByText('Pending review')).toBeVisible();
-  await applicantRow.getByRole('button', { name: 'Approve request' }).click();
+  const approvalButton = applicantRow.getByTestId(`membership-toggle-${applicant.data.user!.id}`);
+  await expect(approvalButton).toHaveText('Approve request');
+  await approvalButton.click();
   await expect(applicantRow.getByText('Active')).toBeVisible();
   const approved = await service.from('organisation_memberships').select('status,student_id_number').eq('organisation_id', organisationId).eq('user_id', applicant.data.user!.id).single();
   expect(approved.data).toEqual({ status: 'ACTIVE', student_id_number: 'S-123' });

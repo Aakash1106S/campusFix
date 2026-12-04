@@ -1,5 +1,39 @@
 # CampusFix Master Execution Progress
 
+## 2026-12-04 current verification
+
+### Passed
+- Baseline branch was `Workflow-update` at `45e8f6b`, matching its origin
+  reference. The worktree now contains the changes listed in this checkpoint.
+- `npm run lint`: passed.
+- `npm run test`: 14 test files and 71 tests passed.
+- `npm run build`: passed with 40 generated static pages.
+- `npx tsc --noEmit`: passed after the production build refreshed `.next`
+  generated types.
+- `git diff --check`: passed.
+- The integration runner completed 20 integration files and 53 tests across
+  isolated legacy, final tenant, and populated Phase 3 migration fixtures.
+  Every suite passed; no tests were skipped.
+- The legacy project passed 14/14, including all three formerly skipped
+  administrator-invitation tests.
+- Tenant schema suites passed 37/37, including HTTP issue creation, the
+  two-organisation security matrix, onboarding, student enrolment, settings,
+  ticket counters, AI authorization, and attachment inventory/copy/rollback.
+- The Phase 3 populated-backfill suite passed 2/2 after applying fixtures to a
+  disposable pre-backfill schema and replaying forward migrations.
+- Disposable projects were stopped with volumes retained. The primary
+  CampusFix and development containers remained running.
+- In the legacy schema, anonymous profile access is RLS-filtered to no rows;
+  final-schema column isolation additionally revokes SELECT. The test accepts
+  either safe result (`42501` or an empty row set) and never permits data.
+
+### Blocked / not yet executed
+- Final-migration Playwright regression, generated-type re-comparison,
+  populated optional-invitation/recovery variants, and exhaustive cross-route
+  authorization review remain unfinished.
+- No production database, migration, backup, email provider, or Netlify
+  production operation was executed.
+
 ## Phase 1 — Repository Inventory
 
 ### Completed
@@ -37,18 +71,14 @@
 
 ## Phase 3 — Database Integration Testing
 
-Status: **LATEST LOCAL VERIFICATION PASSED**
+Status: **LEGACY, FINAL TENANT, AND PHASE 3 FIXTURE SUITES PASSED LOCALLY**
 
-On 2026-12-02, migrations 01-09 were applied to a disposable local Supabase database and
-`supabase/diagnostics/verify_campusfix_recovery.sql` passed. The corrected authenticated
-integration suite passed 11/11. The local stack was stopped afterward and no `supabase_`
-containers remained. The reset emitted a non-fatal warning that the configured
-`supabase/seed.sql` file was not present.
-
-The missing-environment preflight exited nonzero when required variables were absent. This
-does not replace hosted production baseline review or browser/API journey testing. The
-legacy superuser SQL security script remains unsuitable for real RLS simulation because it
-does not establish real `auth.uid()`, verified-email, or JWT sessions.
+On 2026-12-04 the automated runner launched three separate guarded local Supabase
+projects and passed all 20 test files / 53 tests. It obtains CLI environment
+values in-process, validates loopback API/database URLs and project identity,
+uses one disposable project at a time, and retains all volumes after stopping.
+The Phase 3 synthetic population and subsequent migrations were applied only to
+its dedicated disposable project. No primary or hosted database was used.
 
 ## Phase 4 — Backend/API
 
