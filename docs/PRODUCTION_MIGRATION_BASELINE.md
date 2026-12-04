@@ -84,3 +84,37 @@ The isolated database restoration test passed.
 
 Full ACL equivalence, hosted disaster recovery and
 application-level restoration remain unverified.
+
+## Final database restoration verification
+
+Completed: 2026-12-04
+
+Backup: production-final-20261204-223212.dump
+
+The backup was successfully restored into a network-isolated
+Supabase PostgreSQL 17.12 container.
+
+The initial restoration inherited overly permissive default
+privileges from the target environment.
+
+After correcting the conflicting public-schema default
+privileges and repeating the restoration, the inspected
+function and column permissions matched expectations.
+
+Verification results:
+
+- Zero unowned tenant records.
+- Zero invalid tenant relationships.
+- 31 RLS-enabled application tables.
+- 29 enabled database triggers.
+- 10 validated tenant foreign key constraints.
+- 49 database policies.
+- Expected permissions for all 10 inspected functions.
+- Restricted legacy profile column access.
+- 22 recorded tenant migrations.
+- Private attachment bucket configuration preserved.
+
+The isolated database restoration test passed.
+
+Full ACL equivalence, hosted disaster recovery and
+application-level restoration remain unverified.
