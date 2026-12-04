@@ -1,5 +1,28 @@
 # CampusFix Supabase Migrations
 
+## Current production status — 2026-12-04
+
+The multi-tenant production cutover has been completed.
+
+All 22 tenant migrations are applied and recorded in
+the production migration history.
+
+The historical instructions below are retained for
+reference and disposable local environments.
+
+**Do not run `supabase db push` against production.**
+Historical migration reconciliation remains pending.
+
+Do not replay recovery migrations or apply the
+superseded legacy administrator invitation migration.
+
+See [Production Migration Baseline](../../docs/PRODUCTION_MIGRATION_BASELINE.md)
+for the current production state and deployment restrictions.
+
+---
+
+
+
 ## Multi-tenant drafts — local validation only
 
 The repository also contains tenant migrations `20261203000001` through
