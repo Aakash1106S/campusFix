@@ -409,10 +409,7 @@ async function runChild(group, workdir, onlyFile) {
     const stopped = command(['supabase', '--workdir', workdir, 'stop'], { stdio: 'ignore' });
     if (stopped.status !== 0) failures.push({ file: `${group} isolated project stop`, code: stopped.status ?? 1 });
   }
-  if (failures.some((failure) =>
-    failure.file.startsWith('tests/integration/') ||
-    failure.file.startsWith('Playwright ')
-  )) {
+  if (failures.length > 0) {
     process.exitCode = 1;
   }
 }
