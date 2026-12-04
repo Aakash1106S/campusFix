@@ -1,0 +1,71 @@
+name: CampusFix Integration Regression
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campusfix-integration-regression
+  cancel-in-progress: false
+
+jobs:
+  integration-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [legacy, tenant, phase3]
+
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.1"
+          cache: npm
+
+      - name: Inspect runner resources
+        run: |
+          free -h
+          df -h
+          docker version
+          docker ps
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Supabase CLI
+        run: |
+          npm install --no-save --package-lock=false supabase@3.5.0
+          npx supabase --version
+
+      - name: Run integration regression
+        env:
+          CAMPUSFIX_ISOLATED_CI: "1"
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/run-local-integration.mjs \
+            --group=${{ matrix.group }} \
+            2>&1 | tee integration-regression.log
+
+      - name: Upload regression log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-regression-${{ matrix.group }}
+          path: integration-regression.log
+          if-no-files-found: ignore
+          retention-days: 7
