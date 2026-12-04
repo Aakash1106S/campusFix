@@ -1,3 +1,4 @@
+import { insertCategoryFixtures } from './helpers/disposable-db';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
@@ -24,7 +25,7 @@ test('student photo, administrator assignment and resolution, and student notifi
     { id: orgB, name: 'Foreign Campus', slug: slugB, organisation_type: 'education', status: 'ACTIVE', approved_at: new Date().toISOString() },
   ])).error).toBeNull();
   expect((await service.from('organisation_settings').insert([{ organisation_id: orgA, ticket_numbering: { prefix: 'EVD' } }, { organisation_id: orgB, ticket_numbering: {} }])).error).toBeNull();
-  expect((await service.from('categories').insert({ organisation_id: orgA, code: 'EVIDENCE', name: 'Evidence category' })).error).toBeNull();
+  insertCategoryFixtures({ organisation_id: orgA, code: 'EVIDENCE', name: 'Evidence category' });
   expect((await service.from('organisation_memberships').insert([
     { organisation_id: orgA, user_id: student.data.user!.id, role: 'STUDENT', status: 'ACTIVE', joined_at: new Date().toISOString() },
     { organisation_id: orgA, user_id: admin.data.user!.id, role: 'ORG_ADMIN', status: 'ACTIVE', joined_at: new Date().toISOString() },

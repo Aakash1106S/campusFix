@@ -1,3 +1,4 @@
+import { insertCategoryFixtures, readProfileFixture } from './helpers/disposable-db';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
@@ -21,7 +22,7 @@ test('organisation administrator manages complaints and reviews student access',
   expect(applicant.error).toBeNull();
   expect((await service.from('organisations').insert({ id: organisationId, name: 'Lifecycle Browser Campus', slug, organisation_type: 'educational', status: 'ACTIVE', approved_at: new Date().toISOString() })).error).toBeNull();
   expect((await service.from('organisation_settings').insert({ organisation_id: organisationId, ticket_numbering: { prefix: 'LIFE' } })).error).toBeNull();
-  expect((await service.from('categories').insert({ organisation_id: organisationId, code: 'LIFECYCLE', name: 'Lifecycle category' })).error).toBeNull();
+  insertCategoryFixtures({ organisation_id: organisationId, code: 'LIFECYCLE', name: 'Lifecycle category' });
   expect((await service.from('organisation_memberships').insert([
     { organisation_id: organisationId, user_id: student.data.user!.id, role: 'STUDENT', status: 'ACTIVE', joined_at: new Date().toISOString() },
     { organisation_id: organisationId, user_id: admin.data.user!.id, role: 'ORG_ADMIN', status: 'ACTIVE', joined_at: new Date().toISOString() },
@@ -87,7 +88,7 @@ test('organisation administrator manages complaints and reviews student access',
   await expect(studentRow.getByText('Unavailable')).toBeVisible();
   const membership = await service.from('organisation_memberships').select('status').eq('organisation_id', organisationId).eq('user_id', student.data.user!.id).single();
   expect(membership.data?.status).toBe('SUSPENDED');
-  const profile = await service.from('profiles').select('is_active').eq('id', student.data.user!.id).single();
-  expect(profile.data?.is_active).toBe(true);
+  const profile = readProfileFixture('is_active', 'id', student.data.user!.id);
+  expect(profile.is_active).toBe(true);
   await applicantContext.close();
 });

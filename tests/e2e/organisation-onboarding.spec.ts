@@ -1,3 +1,4 @@
+import { readProfileFixture } from './helpers/disposable-db';
 import { randomUUID } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import { createClient } from '@supabase/supabase-js';
@@ -68,7 +69,7 @@ test('public application, owner approval, delivery and first administrator accep
   await expect(adminPage.getByRole('status')).toContainText('Invitation accepted');
   const membership = await service.from('organisation_memberships').select('role,status').eq('organisation_id', org.data!.id).eq('user_id', admin.data.user!.id).single();
   expect(membership.data).toEqual({ role: 'ORG_ADMIN', status: 'ACTIVE' });
-  expect((await service.from('profiles').select('role').eq('id', admin.data.user!.id).single()).data?.role).toBe('STUDENT');
+  expect(readProfileFixture('role', 'id', admin.data.user!.id).role).toBe('STUDENT');
   await adminPage.goto('/admin/dashboard');
   await expect(adminPage.locator('#organisation option', { hasText: 'Browser Onboarding Campus' })).toHaveCount(1);
   await Promise.all([adminPage.waitForEvent('load'), adminPage.locator('#organisation').selectOption(slug)]);

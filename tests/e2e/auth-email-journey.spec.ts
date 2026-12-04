@@ -1,3 +1,4 @@
+import { readProfileFixture } from './helpers/disposable-db';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createClient } from '@supabase/supabase-js';
@@ -111,15 +112,13 @@ test('website registration verifies local email and password recovery sets a new
   await page.locator('#confirmPassword').fill(password);
   await page.getByRole('button', { name: 'Register Student Account' }).click();
   await expect(page.getByRole('heading', { name: 'Verify your email address' })).toBeVisible();
-  const profile = await service.from('profiles').select('id').eq('email', email).single();
-  expect(profile.error).toBeNull();
-  if (!profile.data) throw new Error('Local profile not created.');
-  const before = await service.auth.admin.getUserById(profile.data.id);
+  const profile = readProfileFixture('id', 'email', email);
+  const before = await service.auth.admin.getUserById(profile.id);
   expect(Boolean(before.data.user?.email_confirmed_at)).toBe(false);
   const confirmLink = await waitForLocalAuthLink(email, 'signup');
   await followLinkWithoutLogging(page, confirmLink);
   await expect.poll(() => new URL(page.url()).pathname).toBe('/dashboard');
-  const verified = await service.auth.admin.getUserById(profile.data.id);
+  const verified = await service.auth.admin.getUserById(profile.id);
   expect(Boolean(verified.data.user?.email_confirmed_at)).toBe(true);
 
   // Respect the disposable project's configured one-second Auth email interval.
