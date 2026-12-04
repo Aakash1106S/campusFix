@@ -17,7 +17,7 @@ let applicationId: string;
 
 beforeAll(async () => {
   const parsed = new URL(url);
-  if (parsed.hostname !== '127.0.0.1' || !['55321', '56321', '57321', '58321', '59321'].includes(parsed.port) || !anonKey || !serviceKey) {
+  if (parsed.hostname !== '127.0.0.1' || !['55321', '56321', '57321', '58321', '59321', '60321'].includes(parsed.port) || !anonKey || !serviceKey) {
     throw new Error('Tenant tests require a designated isolated local Supabase API.');
   }
   const options = { auth: { persistSession: false, autoRefreshToken: false } };

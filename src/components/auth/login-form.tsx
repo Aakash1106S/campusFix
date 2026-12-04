@@ -25,6 +25,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   profile_unavailable: 'The account profile could not be verified. Contact campus administration.',
   account_disabled: 'This account has been deactivated by a campus administrator.',
   admin_only: 'This account does not have administrator access.',
+  student_only: 'This account does not have student portal access. Please use the appropriate administrator portal.',
+  access_unavailable: 'Unable to verify your account permissions. Please try again.',
 };
 
 export function LoginForm({ supabaseConfigured, portal }: LoginFormProps) {

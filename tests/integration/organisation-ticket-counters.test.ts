@@ -6,8 +6,8 @@ const url = process.env.API_URL ?? '';
 const serviceKey = process.env.SERVICE_ROLE_KEY ?? '';
 const anonKey = process.env.ANON_KEY ?? '';
 const parsed = new URL(url);
-if (parsed.hostname !== '127.0.0.1' || parsed.port !== '57321' || !serviceKey || !anonKey) {
-  throw new Error('Ticket tests require the isolated local Supabase project at 127.0.0.1:57321.');
+if (parsed.hostname !== '127.0.0.1' || !['57321', '60321'].includes(parsed.port) || !serviceKey || !anonKey) {
+  throw new Error('Ticket tests require an isolated local Supabase project.');
 }
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, serviceKey, options);

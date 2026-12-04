@@ -62,18 +62,92 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (parsed.data.portal === 'ADMIN') {
-    const { data: memberships, error: membershipError } = await supabase.rpc('current_user_organisations');
-    const eligible = (memberships ?? []).filter(m => m.organisation_status === 'ACTIVE' && m.membership_status === 'ACTIVE' && m.membership_role === 'ORG_ADMIN');
-    if (membershipError || eligible.length === 0) {
-      await supabase.auth.signOut();
-      return NextResponse.json({ error: 'This account does not have administrator access.' }, { status: 403 });
-    }
-    const response = NextResponse.json({ role: 'ADMIN' });
-    if (eligible.length === 1) response.cookies.set('campusfix-organisation', eligible[0].slug, {
-      httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30,
-    });
-    return response;
+  if (!data.user.email_confirmed_at) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return NextResponse.json(
+      { error: 'Verify your email before signing in.' },
+      { status: 403 }
+    );
   }
-  return NextResponse.json({ role: 'STUDENT' });
+
+  const { data: memberships, error: membershipError } =
+    await supabase.rpc('current_user_organisations');
+
+  if (membershipError || !memberships) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return NextResponse.json(
+      { error: 'Unable to verify organisation access.' },
+      { status: 503 }
+    );
+  }
+
+  const active = memberships.filter(
+    m => m.organisation_status === 'ACTIVE' &&
+         m.membership_status === 'ACTIVE'
+  );
+
+  const admins = active.filter(
+    m => m.membership_role === 'ORG_ADMIN'
+  );
+
+  const students = active.filter(
+    m => m.membership_role === 'STUDENT'
+  );
+
+  const isAdminPortal = parsed.data.portal === 'ADMIN';
+
+  if (isAdminPortal && admins.length === 0) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return NextResponse.json(
+      { error: 'This account does not have administrator access.' },
+      { status: 403 }
+    );
+  }
+
+  if (!isAdminPortal && students.length === 0) {
+    const owner = await supabase.rpc('is_platform_owner');
+
+    if (owner.error) {
+      await supabase.auth.signOut({ scope: 'local' });
+      return NextResponse.json(
+        { error: 'Unable to verify account permissions.' },
+        { status: 503 }
+      );
+    }
+
+    if (
+      memberships.some(m => m.membership_role === 'ORG_ADMIN') ||
+      owner.data === true
+    ) {
+      await supabase.auth.signOut({ scope: 'local' });
+      return NextResponse.json(
+        { error: 'This account does not have student portal access. Use the appropriate administrator portal.' },
+        { status: 403 }
+      );
+    }
+  }
+
+  const eligible = isAdminPortal ? admins : students;
+
+  const response = NextResponse.json({
+    role: isAdminPortal ? 'ADMIN' : 'STUDENT'
+  });
+
+  if (eligible.length === 1) {
+    response.cookies.set(
+      'campusfix-organisation',
+      eligible[0].slug,
+      {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30,
+      }
+    );
+  } else {
+    response.cookies.delete('campusfix-organisation');
+  }
+
+  return response;
 }

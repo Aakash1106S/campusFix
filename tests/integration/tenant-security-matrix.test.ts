@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 
 const url = process.env.API_URL ?? '';
-if (url !== 'http://127.0.0.1:57321' || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires the explicitly isolated local 57321 project.');
+if (!['http://127.0.0.1:57321', 'http://127.0.0.1:60321'].includes(url) || !process.env.ANON_KEY || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires an explicitly isolated local test project.');
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const service = createClient(url, process.env.SERVICE_ROLE_KEY, options);
 const anon = createClient(url, process.env.ANON_KEY, options);

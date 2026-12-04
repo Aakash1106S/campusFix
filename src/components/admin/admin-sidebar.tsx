@@ -36,7 +36,7 @@ export function AdminSidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navContent = (
-    <div className="flex h-full flex-col justify-between bg-[#0f2f63] text-white">
+    <div className="flex h-full min-h-0 flex-col justify-between overflow-y-auto bg-[#0f2f63] text-white">
       <div>
         <div className="flex h-[72px] items-center justify-between border-b border-white/10 px-5">
           <Link href="/admin/dashboard" className="flex items-center gap-2.5">
@@ -76,7 +76,7 @@ export function AdminSidebar() {
                 className={cn(
                   'flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors',
                   active
-                    ? 'bg-white/12 text-white shadow-sm ring-1 ring-white/10'
+                    ? 'bg-white/[0.12] text-white shadow-sm ring-1 ring-white/10'
                     : 'text-blue-100/70 hover:bg-white/[0.07] hover:text-white'
                 )}
               >
@@ -103,7 +103,7 @@ export function AdminSidebar() {
   return (
     <>
       {/* Desktop fixed 256px sidebar */}
-      <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-40 xl:block xl:w-64 border-r border-white/10">
+      <aside className="hidden xl:fixed xl:inset-y-0 xl:left-0 xl:z-40 xl:block xl:h-screen xl:w-64 bg-[#0f2f63] border-r border-white/10">
         {navContent}
       </aside>
 
@@ -135,7 +135,7 @@ export function AdminSidebar() {
             className="fixed inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 w-[280px] max-w-full">{navContent}</div>
+          <div className="relative z-10 h-full w-[280px] max-w-full bg-[#0f2f63]">{navContent}</div>
         </div>
       )}
     </>

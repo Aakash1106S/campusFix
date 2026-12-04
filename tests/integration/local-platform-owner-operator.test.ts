@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 
 const url = process.env.API_URL ?? '';
-if (url !== 'http://127.0.0.1:64321' || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires the disposable clean local 64321 project.');
+if (!['http://127.0.0.1:64321', 'http://127.0.0.1:60321'].includes(url) || !process.env.SERVICE_ROLE_KEY) throw new Error('Requires a disposable clean local project.');
 const service = createClient(url, process.env.SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
 describe('local platform owner operator bootstrap', () => {

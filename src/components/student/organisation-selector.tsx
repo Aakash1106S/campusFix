@@ -15,7 +15,7 @@ export function OrganisationSelector({ currentName, adminOnly = false, afterSele
       .then(async response => {
         if (!response.ok) throw new Error();
         const data = await response.json();
-        setOrganisations(data.organisations.filter((item: Organisation) => item.organisation_status === 'ACTIVE' && item.membership_status === 'ACTIVE' && (!adminOnly || item.membership_role === 'ORG_ADMIN')));
+        setOrganisations(data.organisations.filter((item: Organisation) => item.organisation_status === 'ACTIVE' && item.membership_status === 'ACTIVE' && (item.membership_role === (adminOnly ? 'ORG_ADMIN' : 'STUDENT'))));
       })
       .catch(() => setError('Unable to load your organisations.'));
   }, [adminOnly]);
