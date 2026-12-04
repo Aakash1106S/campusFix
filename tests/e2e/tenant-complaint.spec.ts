@@ -1,3 +1,4 @@
+import { insertCategoryFixtures } from './helpers/disposable-db';
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
@@ -15,7 +16,7 @@ test('student selects an organisation and submits a tenant-owned complaint', asy
   expect(user.error).toBeNull();
   expect((await service.from('organisations').insert({ id: organisationId, name: 'Browser Test Campus', slug, organisation_type: 'educational', status: 'ACTIVE', approved_at: new Date().toISOString() })).error).toBeNull();
   expect((await service.from('organisation_settings').insert({ organisation_id: organisationId, ticket_numbering: { prefix: 'WEB' } })).error).toBeNull();
-  expect((await service.from('categories').insert({ organisation_id: organisationId, code: 'BROWSER', name: 'Browser category' })).error).toBeNull();
+  insertCategoryFixtures({ organisation_id: organisationId, code: 'BROWSER', name: 'Browser category' });
   expect((await service.from('organisation_memberships').insert({ organisation_id: organisationId, user_id: user.data.user!.id, role: 'STUDENT', status: 'ACTIVE', joined_at: new Date().toISOString() })).error).toBeNull();
   const login = await page.request.post('/api/auth/login', { data: { email, password, portal: 'STUDENT' } });
   expect(login.status()).toBe(200);
@@ -53,7 +54,7 @@ test('switching organisations discards the previous report list', async ({ page 
     { organisation_id: orgA, user_id: user.data.user!.id, role: 'STUDENT', status: 'ACTIVE', joined_at: new Date().toISOString() },
     { organisation_id: orgB, user_id: user.data.user!.id, role: 'STUDENT', status: 'ACTIVE', joined_at: new Date().toISOString() },
   ])).error).toBeNull();
-  expect((await service.from('categories').insert([{ organisation_id: orgA, code: 'SWITCH', name: 'Switch A' }, { organisation_id: orgB, code: 'SWITCH', name: 'Switch B' }])).error).toBeNull();
+  insertCategoryFixtures([{ organisation_id: orgA, code: 'SWITCH', name: 'Switch A' }, { organisation_id: orgB, code: 'SWITCH', name: 'Switch B' }]);
   const session = createClient(localUrl, process.env.LOCAL_TEST_ANON_KEY, { auth: { persistSession: false } });
   expect((await session.auth.signInWithPassword({ email, password })).error).toBeNull();
   const common = { reporter_id: user.data.user!.id, description: 'A local switching fixture.', category: 'SWITCH', building: 'Test Block', floor: '1', room_or_area: '101' };
