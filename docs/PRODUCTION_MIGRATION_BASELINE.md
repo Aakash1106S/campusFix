@@ -157,3 +157,19 @@ Historical migration ledger entries must not be fabricated.
 - Independent security audit.
 - Hosted disaster recovery in a separate environment.
 - Full application and attachment restoration verification.
+
+## Legacy administrator bootstrap retirement
+
+The single-tenant first-administrator bootstrap script is
+obsolete under the multi-tenant architecture.
+
+Its legacy unit tests were retired because they depended
+on an intentionally untracked script that directly updated
+the global profile administrator role.
+
+The original script and tests are retained in a private
+local archive for historical reference.
+
+Current administrator provisioning uses organisation
+invitations and platform-owner-authorized onboarding.
+Current provisioning and authorization tests remain required.

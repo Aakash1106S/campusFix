@@ -17,7 +17,6 @@ jobs:
 
     env:
       CI: "true"
-      CAMPUSFIX_ISOLATED_CI: "1"
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
@@ -60,6 +59,8 @@ jobs:
         run: npm test
 
       - name: Complete browser regression
+        env:
+          CAMPUSFIX_ISOLATED_CI: "1"
         shell: bash
         run: |
           set -o pipefail
