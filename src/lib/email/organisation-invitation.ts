@@ -1,29 +1,137 @@
 import 'server-only';
+import nodemailer from 'nodemailer';
 import { getAppUrl } from '@/lib/env';
 
-/** Sends a bearer link only in the message body; it is never returned to the browser. */
-export async function sendOrganisationInvitation(email: string, token: string): Promise<boolean> {
-  const key = process.env.RESEND_API_KEY?.trim();
+/**
+ * Sends an administrator invitation without exposing
+ * the bearer token to the browser or application logs.
+ */
+export async function sendOrganisationInvitation(
+  email: string,
+  token: string
+): Promise<boolean> {
   const from = process.env.CAMPUSFIX_EMAIL_FROM?.trim();
-  if (!key || !from || /[\r\n]/.test(from)) return false;
+
+  if (!from || /[\r\n]/.test(from) || /[\r\n]/.test(email)) {
+    return false;
+  }
+
   try {
     const app = new URL(getAppUrl());
-    const provider = new URL(process.env.CAMPUSFIX_EMAIL_API_URL || 'https://api.resend.com/emails');
-    const localProvider = process.env.NODE_ENV !== 'production' && provider.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(provider.hostname);
-    if ((!localProvider && provider.href !== 'https://api.resend.com/emails') || app.username || app.password || app.search || app.hash) return false;
-    if (process.env.NODE_ENV === 'production' && (app.protocol !== 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(app.hostname))) return false;
-    if (!['http:', 'https:'].includes(app.protocol)) return false;
+
+    if (app.username || app.password || app.search || app.hash) {
+      return false;
+    }
+
+    if (!['http:', 'https:'].includes(app.protocol)) {
+      return false;
+    }
+
+    if (
+      process.env.NODE_ENV === 'production' &&
+      (
+        app.protocol !== 'https:' ||
+        ['localhost', '127.0.0.1', '[::1]'].includes(app.hostname)
+      )
+    ) {
+      return false;
+    }
+
     const link = new URL('/admin/invitation', app);
     link.hash = `invitation=${token}`;
-    const response = await fetch(provider, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [email], subject: 'CampusFix administrator invitation', text: `You have been invited to administer an organisation in CampusFix. Open this link after signing in with the invited email address:\n\n${link.toString()}\n\nThe invitation expires after 24 hours.` }),
-      signal: AbortSignal.timeout(10000),
-      cache: 'no-store',
+
+    const subject = 'CampusFix administrator invitation';
+
+    const text = [
+      'You have been invited to administer an organisation in CampusFix.',
+      'Open this link after signing in with the invited email address:',
+      '',
+      link.toString(),
+      '',
+      'The invitation expires after 24 hours.',
+      '',
+      'CampusFix',
+    ].join('\n');
+
+    // Preserve the isolated local email test provider.
+    const mockUrl = process.env.CAMPUSFIX_EMAIL_API_URL;
+
+    if (mockUrl && process.env.NODE_ENV !== 'production') {
+      const provider = new URL(mockUrl);
+
+      if (
+        provider.protocol !== 'http:' ||
+        !['127.0.0.1', 'localhost', '[::1]'].includes(provider.hostname) ||
+        provider.username ||
+        provider.password
+      ) {
+        return false;
+      }
+
+      const key = process.env.RESEND_API_KEY?.trim();
+      if (!key) return false;
+
+      const response = await fetch(provider, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${key}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [email],
+          subject,
+          text,
+        }),
+        signal: AbortSignal.timeout(10000),
+        cache: 'no-store',
+      });
+
+      return response.ok;
+    }
+
+    // Gmail SMTP configuration.
+    const user = process.env.SMTP_USER?.trim();
+    const pass = process.env.SMTP_PASS?.replace(/\s/g, '');
+
+    if (!user || !pass) return false;
+
+    const transporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: {
+        user,
+        pass,
+      },
+      connectionTimeout: 5000,
+      greetingTimeout: 5000,
+      socketTimeout: 10000,
+      tls: {
+        rejectUnauthorized: true,
+        minVersion: 'TLSv1.2',
+      },
+      logger: false,
+      debug: false,
     });
-    return response.ok;
+
+    try {
+      const result = await transporter.sendMail({
+        from: {
+          name: 'CampusFix',
+          address: user,
+        },
+        to: email,
+        subject,
+        text,
+      });
+
+      return result.accepted.length > 0;
+    } finally {
+      transporter.close();
+    }
   } catch {
+    // Never log invitation tokens or SMTP credentials.
     return false;
   }
 }

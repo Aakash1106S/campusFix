@@ -574,6 +574,15 @@ type LegacyDatabase = {
       owner_set_organisation_status: { Args: { p_organisation_id: string; p_status: string; p_reason: string }; Returns: boolean };
       submit_organisation_application: { Args: { p_name: string; p_slug: string; p_type: string; p_applicant_email: string; p_admin_email: string; p_details: Json }; Returns: string };
       owner_list_organisation_applications: { Args: Record<PropertyKey, never>; Returns: { id: string; organisation_details: Json; applicant_email: string; proposed_admin_email: string; status: string; created_at: string; organisation_id: string | null; first_invitation_id: string | null; first_invitation_status: string | null }[] };
+      owner_invite_first_admin: {
+        Args: {
+          p_organisation_id: string;
+          p_email: string;
+          p_token_hash: string;
+          p_verified: boolean;
+        };
+        Returns: string;
+      };
       owner_decide_organisation_application: { Args: { p_application_id: string; p_approve: boolean; p_token_hash?: string | null; p_reason?: string | null; p_verified?: boolean }; Returns: { organisation_id: string | null; invitation_id: string | null; invite_email: string | null }[] };
       accept_organisation_admin_invitation: { Args: { p_token: string }; Returns: string };
       create_tenant_admin_invitation: { Args: { p_organisation_id: string; p_email: string; p_token_hash: string }; Returns: string };

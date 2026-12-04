@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowRight, CheckCircle2, LockKeyhole, Mail } from 'lucide-react';
@@ -18,9 +18,15 @@ export function PasswordRecoveryForm({ mode }: { mode: 'request' | 'update' }) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [complete, setComplete] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!mounted || submitting) return;
     setErrorMessage(null);
 
     if (mode === 'update' && password !== confirmation) {
@@ -110,6 +116,7 @@ export function PasswordRecoveryForm({ mode }: { mode: 'request' | 'update' }) {
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <fieldset disabled={!mounted || submitting} className="space-y-4">
         {mode === 'request' ? (
           <div className="space-y-1.5">
             <label htmlFor="email" className="text-sm font-medium text-civic-heavy">Email address</label>
@@ -158,10 +165,11 @@ export function PasswordRecoveryForm({ mode }: { mode: 'request' | 'update' }) {
             </div>
           </>
         )}
-        <Button type="submit" className="w-full gap-2" disabled={submitting}>
+        <Button type="submit" className="w-full gap-2" disabled={!mounted || submitting}>
           {submitting ? 'Please wait…' : mode === 'request' ? 'Send reset link' : 'Update password'}
           {!submitting && <ArrowRight className="h-4 w-4" />}
         </Button>
+        </fieldset>
       </form>
 
       <p className="text-center text-sm text-civic-subtle">
