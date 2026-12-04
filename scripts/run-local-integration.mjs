@@ -107,11 +107,11 @@ function prepareProject(group) {
 
   if (group === 'legacy') {
     for (const name of readdirSync(migrationDir)) {
-      if (name.startsWith('20261203')) rmSync(path.join(migrationDir, name));
+      if (/^\d{14}_.*\.sql$/.test(name) && name.slice(0, 14) >= '20261203000001') rmSync(path.join(migrationDir, name));
     }
   } else if (group === 'phase3') {
     for (const name of readdirSync(migrationDir)) {
-      if (name.startsWith('20261203') && !name.startsWith('20261203000001') && !name.startsWith('20261203000002')) {
+      if (/^\d{14}_.*\.sql$/.test(name) && name.slice(0, 14) > '20261203000002') {
         rmSync(path.join(migrationDir, name));
       }
     }
@@ -149,7 +149,7 @@ function assertNoConflictingSupabaseProject(projectId) {
 }
 
 function resetDatabase(workdir) {
-  const result = command(['supabase', '--workdir', workdir, 'db', 'reset'], { stdio: 'ignore' });
+  const result = command(['supabase', '--workdir', workdir, 'db', 'reset'], { stdio: 'inherit' });
   if (result.status !== 0) throw new Error(`Isolated migration replay failed (exit ${result.status}).`);
 }
 
@@ -380,7 +380,7 @@ async function runChild(group, workdir, onlyFile) {
       });
       if (inserted.status !== 0) throw new Error(`Phase 3 legacy fixture setup failed (exit ${inserted.status}).`);
       for (const name of readdirSync(path.join(root, 'supabase', 'migrations'))) {
-        if (name.startsWith('20261203') && !name.startsWith('20261203000001') && !name.startsWith('20261203000002')) {
+        if (/^\d{14}_.*\.sql$/.test(name) && name.slice(0, 14) > '20261203000002') {
           cpSync(path.join(root, 'supabase', 'migrations', name), path.join(workdir, 'supabase', 'migrations', name));
         }
       }
