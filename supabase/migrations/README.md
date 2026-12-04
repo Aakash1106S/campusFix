@@ -2,41 +2,31 @@
 
 ## Current production status — 2026-12-04
 
-The multi-tenant production cutover has been completed.
+The multi-tenant production cutover and subsequent
+database permission hardening are complete.
 
-All 22 tenant migrations are applied and recorded in
-the production migration history.
+- Repository migration files: 34.
+- Recorded production migrations: 24.
+- Canonical isolated migrations: 33.
+- Historical unrecorded migrations: 9.
+- Superseded migration: 20261202000004.
 
-The historical instructions below are retained for
-reference and disposable local environments.
+Live and canonical effective public-schema object
+permissions match for all three API roles.
 
 **Do not run `supabase db push` against production.**
-Historical migration reconciliation remains pending.
 
-Do not replay recovery migrations or apply the
-superseded legacy administrator invitation migration.
+Do not replay historical recovery migrations or apply
+the superseded legacy administrator invitation migration.
 
 See [Production Migration Baseline](../../docs/PRODUCTION_MIGRATION_BASELINE.md)
-for the current production state and deployment restrictions.
+for verification results, limitations and deployment restrictions.
 
----
+## Historical reference
 
-
-
-## Multi-tenant drafts — local validation only
-
-The repository also contains tenant migrations `20261203000001` through
-`20261203000013`. They are a coordinated, incomplete application/database
-cutover and are not approved for deployment. Migrations 09–12 introduce
-tenant-aware issue lifecycle and membership management, private tenant-prefixed
-attachment paths, organisation settings, and opt-in student approval requests. Migration 09 refuses to proceed
-if historical operational rows have unknown ownership; it does not guess or
-delete them. Legacy global administrator invitation RPC grants are revoked
-before a tenant invitation replacement is available.
-
-See [the continuation checkpoint](../../docs/COMBINED_PHASE3_PHASE4_CHECKPOINT.md)
-for exact local test results and remaining migration-compatibility work. Do not
-interpret the legacy baseline instructions below as a production migration plan.
+The following instructions describe the earlier single-tenant
+recovery workflow. They are retained for historical reference,
+not as current production deployment instructions.
 
 This directory contains the versioned schema, authorization, lifecycle, storage, and recovery
 migrations. The canonical chronological order is:

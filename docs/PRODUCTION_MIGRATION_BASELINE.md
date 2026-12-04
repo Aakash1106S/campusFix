@@ -1,120 +1,105 @@
 # Production Migration Baseline
 
-Date: 2026-12-04
+Last verified: 2026-12-04
 Environment: Supabase Production
 
 ## Migration history
 
-- Original migrations 01–08: recovered historical baseline.
-- 20261202000003: historical recovery migration.
-- 20261202000004: superseded legacy invitation migration,
-  intentionally not applied.
+The repository contains 34 migration files.
+
+- Original migrations 01-08: historical recovered baseline.
+  Their exact individual execution history is not established.
+- 20261202000003: historical schema recovery migration.
+- 20261202000004: superseded legacy administrator invitation
+  migration, intentionally not applied to production.
 - 20261203000001 through 20261203000021:
   applied and recorded in production.
 - 20261204000001: applied and recorded in production.
+- 20261204000002: database permission hardening,
+  applied and recorded in production.
+- 20261204000003: permission reconciliation,
+  applied and recorded in production.
 
-## Verification
+Production migration ledger: 24 entries.
+Canonical isolated migration ledger: 33 entries,
+excluding the superseded invitation migration.
 
-- 22 tenant migrations recorded.
+Historical migration records must not be fabricated.
+
+## Production verification
+
 - 31 application tables with RLS enabled.
-- 29 enabled database triggers.
-- 10 validated tenant foreign key constraints.
-- Zero unowned tenant records.
-- Zero invalid tenant relationships.
-- Zero ineligible active memberships.
-- Zero active organisations without eligible administrators.
+- 29 enabled database triggers at tenant cutover verification.
+- 10 validated tenant foreign key constraints at cutover.
+- Zero unowned tenant records at cutover.
+- Zero invalid tenant relationships at cutover.
+- Zero ineligible active memberships at cutover.
+- Zero active organisations without eligible administrators
+  at cutover.
+- Production permission hardening committed successfully.
+- Zero effective public-schema object permission differences
+  between live production and the canonical database for
+  anon, authenticated and service_role.
+- Authenticated direct profile updates restricted to
+  full_name and phone_number.
+- All 15 manual production smoke tests passed.
 
-## Backup
+## Backup and restoration
 
-Final database backup:
-production-final-20261204-223212.dump
+The backup production-final-20261204-223212.dump
+was successfully restored into a network-isolated
+Supabase PostgreSQL 17.12 container.
 
-Archive readability and SHA-256 verification passed.
-Full restoration verification remains pending.
-No registered storage objects at the latest inspection.
+The initial restore inherited excessive default privileges.
+After correcting conflicting target default privileges,
+the isolated restoration passed the inspected assertions.
+
+A newer pre-hardening backup was created:
+
+pre-permission-hardening-20261204-232812.dump
+
+Its archive inventory and SHA-256 verification passed.
+This newer backup has not undergone a full restoration test.
+
+Database archives do not independently guarantee recovery
+of attachment object bytes or external service configuration.
+
+## Schema reconciliation
+
+The canonical and restored production public schemas
+were compared after permission hardening.
+
+Remaining observed differences:
+
+- Timestamp defaults on categories and campus_locations:
+  clock_timestamp() versus now().
+- Table comments.
+- Function grant statement ordering.
+
+Effective table, column, function and sequence permissions
+matched within the audited public-schema scope.
+
+Managed auth and storage schemas were not established
+as fully equivalent.
 
 ## Deployment restrictions
 
-Do not run automated database push against production
-until the historical migration baseline is reconciled.
+Do not run supabase db push against production.
 
-Do not replay historical recovery migrations or apply
-the superseded legacy administrator invitation migration.
+Do not replay historical migrations or apply the
+superseded legacy administrator invitation migration.
 
 Future migrations require isolated testing, validated
-backups and explicit production approval.
+backups, explicit production approval and post-deployment
+verification.
+
+New application functions must explicitly restrict PUBLIC
+execution and grant only the required role permissions.
 
 ## Outstanding work
 
-- Historical migration baseline reconciliation.
-- Final backup restoration test.
-- Deferred browser regression testing.
-- Independent security review.
-
-## Final database restoration verification
-
-Completed: 2026-12-04
-
-Backup: production-final-20261204-223212.dump
-
-The backup was successfully restored into a network-isolated
-Supabase PostgreSQL 17.12 container.
-
-The initial restoration inherited overly permissive default
-privileges from the target environment.
-
-After correcting the conflicting public-schema default
-privileges and repeating the restoration, the inspected
-function and column permissions matched expectations.
-
-Verification results:
-
-- Zero unowned tenant records.
-- Zero invalid tenant relationships.
-- 31 RLS-enabled application tables.
-- 29 enabled database triggers.
-- 10 validated tenant foreign key constraints.
-- 49 database policies.
-- Expected permissions for all 10 inspected functions.
-- Restricted legacy profile column access.
-- 22 recorded tenant migrations.
-- Private attachment bucket configuration preserved.
-
-The isolated database restoration test passed.
-
-Full ACL equivalence, hosted disaster recovery and
-application-level restoration remain unverified.
-
-## Final database restoration verification
-
-Completed: 2026-12-04
-
-Backup: production-final-20261204-223212.dump
-
-The backup was successfully restored into a network-isolated
-Supabase PostgreSQL 17.12 container.
-
-The initial restoration inherited overly permissive default
-privileges from the target environment.
-
-After correcting the conflicting public-schema default
-privileges and repeating the restoration, the inspected
-function and column permissions matched expectations.
-
-Verification results:
-
-- Zero unowned tenant records.
-- Zero invalid tenant relationships.
-- 31 RLS-enabled application tables.
-- 29 enabled database triggers.
-- 10 validated tenant foreign key constraints.
-- 49 database policies.
-- Expected permissions for all 10 inspected functions.
-- Restricted legacy profile column access.
-- 22 recorded tenant migrations.
-- Private attachment bucket configuration preserved.
-
-The isolated database restoration test passed.
-
-Full ACL equivalence, hosted disaster recovery and
-application-level restoration remain unverified.
+- Historical recovery replay and exact baseline provenance.
+- Full browser regression on adequately resourced infrastructure.
+- Independent security audit.
+- Hosted disaster recovery in a separate environment.
+- Full application and attachment restoration verification.
