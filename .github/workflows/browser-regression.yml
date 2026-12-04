@@ -1,0 +1,76 @@
+name: CampusFix Browser Regression
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: campusfix-browser-regression
+  cancel-in-progress: false
+
+jobs:
+  browser-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    env:
+      CI: "true"
+      CAMPUSFIX_ISOLATED_CI: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.1"
+          cache: npm
+
+      - name: Inspect runner resources
+        run: |
+          free -h
+          df -h
+          docker version
+          docker ps
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Supabase CLI
+        run: |
+          npm install --no-save --package-lock=false supabase@3.5.0
+          npx supabase --version
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: TypeScript validation
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Complete browser regression
+        shell: bash
+        run: |
+          set -o pipefail
+          node scripts/run-local-integration.mjs --group=e2e \
+            2>&1 | tee browser-regression.log
+
+      - name: Upload regression log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-log
+          path: browser-regression.log
+          if-no-files-found: ignore
+          retention-days: 7

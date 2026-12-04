@@ -18,7 +18,14 @@ if docker ps --format '{{.Names}}' | awk '/^supabase_/ && $0 !~ /_CampusFix$/ {f
   exit 1
 fi
 mapfile -t primary_containers < <(docker ps --format '{{.Names}}' | awk '/^supabase_.*_CampusFix$/ {print}')
-if ((${#primary_containers[@]} == 0)); then
+if [[ "${GITHUB_ACTIONS:-}" == "true" &&
+      "${CAMPUSFIX_ISOLATED_CI:-}" == "1" ]]; then
+  if ((${#primary_containers[@]} != 0)); then
+    echo 'CI requires a fresh isolated Docker environment.' >&2
+    exit 1
+  fi
+  echo 'Using isolated GitHub Actions environment.'
+elif ((${#primary_containers[@]} == 0)); then
   echo 'Primary CampusFix containers were not found; refusing to start.' >&2
   exit 1
 fi
@@ -52,11 +59,13 @@ parent=$$
     kill -TERM "$parent"
     exit
   fi
-  primary_states=$(docker inspect --format '{{.State.Running}}' "${primary_containers[@]}" 2>/dev/null) || primary_states=unavailable
-  if [[ "$primary_states" == *false* || "$primary_states" == *unavailable* ]]; then
-    echo 'A previously running primary CampusFix container stopped; stopping the test project.' >&2
-    kill -TERM "$parent"
-    exit
+  if ((${#primary_containers[@]} > 0)); then
+    primary_states=$(docker inspect --format '{{.State.Running}}' "${primary_containers[@]}" 2>/dev/null) || primary_states=unavailable
+    if [[ "$primary_states" == *false* || "$primary_states" == *unavailable* ]]; then
+      echo 'A previously running primary CampusFix container stopped; stopping the test project.' >&2
+      kill -TERM "$parent"
+      exit
+    fi
   fi
   sleep 2
 done) & watchdog=$!
