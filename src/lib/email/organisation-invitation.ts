@@ -94,7 +94,13 @@ export async function sendOrganisationInvitation(
     const user = process.env.SMTP_USER?.trim();
     const pass = process.env.SMTP_PASS?.replace(/\s/g, '');
 
-    if (!user || !pass) return false;
+    if (!user || !pass) {
+      console.error('[CampusFix SMTP] Missing configuration', {
+        hasUser: Boolean(user),
+        hasPassword: Boolean(pass),
+      });
+      return false;
+    }
 
     const transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
@@ -130,8 +136,19 @@ export async function sendOrganisationInvitation(
     } finally {
       transporter.close();
     }
-  } catch {
-    // Never log invitation tokens or SMTP credentials.
+  } catch (error: unknown) {
+    const smtpError = error as {
+      code?: string;
+      responseCode?: number;
+      command?: string;
+    };
+
+    console.error('[CampusFix SMTP] Delivery failed', {
+      code: smtpError?.code ?? 'UNKNOWN',
+      responseCode: smtpError?.responseCode ?? null,
+      command: smtpError?.command ?? null,
+    });
+
     return false;
   }
 }
