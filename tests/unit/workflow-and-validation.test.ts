@@ -125,7 +125,7 @@ describe('Zod Validation Schemas', () => {
     expect(
       signedUrlRequestSchema.safeParse({
         action: 'upload',
-        issueId: '11111111-1111-1111-1111-111111111111',
+        issueId: '11111111-1111-4111-8111-111111111111',
         contentType: 'image/png',
       }).success
     ).toBe(true);
