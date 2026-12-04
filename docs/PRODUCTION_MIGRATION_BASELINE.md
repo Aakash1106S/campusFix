@@ -96,9 +96,63 @@ verification.
 New application functions must explicitly restrict PUBLIC
 execution and grant only the required role permissions.
 
+## Historical recovery rehearsal
+
+Completed: 2026-12-04.
+
+The original pre-recovery production archive was restored
+into a network-isolated PostgreSQL 17.12 container.
+
+Restoration was scoped to public, auth and storage schemas
+because managed GraphQL objects conflicted with the
+isolated database environment.
+
+The restored baseline contained eight application tables
+and zero users, profiles or issues.
+
+The historical recovery migration from commit 7e9b795
+was successfully replayed using supabase_admin.
+
+The first execution encountered a managed-table permission
+error. Its transactional changes rolled back, while enum
+additions outside the transaction persisted.
+
+The initial verification reported 26 failed assertions:
+13 schema-qualification differences and 13 unexpected
+service-role function execution grants.
+
+The isolated verification session search path was corrected
+and the 13 unexpected function grants were revoked.
+
+Final verification completed with zero failed assertions:
+
+- 13 application tables with RLS enabled.
+- 120 required columns.
+- 7 enum types and 36 enum labels.
+- 49 required constraints.
+- 21 application policies and 3 Storage policies.
+- 19 critical functions.
+- 11 required triggers.
+- Expected function execution permissions.
+- 8 seeded complaint categories.
+
+Original and corrected verification logs, schema exports
+and SHA-256 checksums are retained in the local backup
+evidence directory.
+
+This establishes a successful corrected historical
+recovery rehearsal within the inspected scope.
+
+It does not establish exact original execution provenance,
+complete managed-schema equivalence, or populated-data
+recovery behavior.
+
+Production was not modified during this rehearsal.
+Historical migration ledger entries must not be fabricated.
+
 ## Outstanding work
 
-- Historical recovery replay and exact baseline provenance.
+- Exact historical execution provenance remains unverified.
 - Full browser regression on adequately resourced infrastructure.
 - Independent security audit.
 - Hosted disaster recovery in a separate environment.
